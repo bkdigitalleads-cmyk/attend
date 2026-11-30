@@ -2,7 +2,7 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
-- 2026-11-30: 1.0.8 build 9 (commit adding this note). Paywall layout fix, no offer change. Live in the store: 1.0.7 build 8.
+- 2026-11-30: 1.0.8 build 9 (920a7d5). Paywall layout fix, no offer change. Live in the store: 1.0.7 build 8.
   - Bug (Brian's iPhone, 6.3 inch, iOS 26, 1.0.7 build 8): with Yearly, Weekly and Lifetime, the first screen of the paywall showed the headline, the five features, Yearly and half of Weekly, then the pinned legal lines. Lifetime and Continue were below the fold inside the scroll area, with nothing hinting that it scrolls. Reproduced in the web renderer: Continue was off screen at every size, even 6.9 inch. Chores has the same bug and gets the same fix.
   - Fix (src/screens/Paywall.tsx, used by both the first-launch and the in-app paywall):
     - The plans, Continue and "No payment now" moved out of the ScrollView into a pinned bottom bar above the legal text and the Restore / Terms / Privacy row, like Pumping's styles.bottom. Bottom padding now follows the safe-area inset (home indicator) instead of a fixed 26 pt.
