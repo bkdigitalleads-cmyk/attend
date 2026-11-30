@@ -2,6 +2,18 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
+- 2026-11-30: 1.0.8 build 9 (commit adding this note). Paywall layout fix, no offer change. Live in the store: 1.0.7 build 8.
+  - Bug (Brian's iPhone, 6.3 inch, iOS 26, 1.0.7 build 8): with Yearly, Weekly and Lifetime, the first screen of the paywall showed the headline, the five features, Yearly and half of Weekly, then the pinned legal lines. Lifetime and Continue were below the fold inside the scroll area, with nothing hinting that it scrolls. Reproduced in the web renderer: Continue was off screen at every size, even 6.9 inch. Chores has the same bug and gets the same fix.
+  - Fix (src/screens/Paywall.tsx, used by both the first-launch and the in-app paywall):
+    - The plans, Continue and "No payment now" moved out of the ScrollView into a pinned bottom bar above the legal text and the Restore / Terms / Privacy row, like Pumping's styles.bottom. Bottom padding now follows the safe-area inset (home indicator) instead of a fixed 26 pt.
+    - Only the close button, headline, subtitle and feature list scroll. When they run past the fold, the scroll bar flashes once after the paywall opens.
+    - Tighter layout: smaller gaps, plan cards 9 pt top and bottom padding instead of 16, title 26 pt instead of 28, feature rows 15/13 pt with 10 pt gaps. Below 700 pt window height (iPhone SE) the feature rows show their title only and the title is 23 pt; the plans and the button are never shortened.
+    - Text in the pinned bar grows at most 1.3x with large Dynamic Type, so the bar cannot push Continue off screen.
+    - Unchanged: plan order, default selection, prices, every word (checked by diffing all string literals), the close button and its 3 second delay on first launch, the legal lines Apple requires, and all purchase logic.
+  - app.json: version 1.0.7 to 1.0.8, ios.buildNumber 8 to 9.
+  - docs/design/paywall-1.0.8/: five render sheets for PR review (before and after at 6.3 inch, all four sizes light and dark, first-launch and 2-plan variants). Not in the EAS build paths.
+  - Checked: npx tsc --noEmit clean. Rendered with React Native Web and Chromium in a scratch copy (mocked RevenueCat offering, Inter font, sheet placed where an iOS page sheet starts, 34 pt home indicator) at 375x667, 390x844, 402x874 and 440x956, light and dark, first-launch and in-app, 3 and 2 plans: 32 renders. In all 32, every plan, Continue, the legal text and Restore are fully on screen and above the home indicator. Before the fix, Continue was off screen in all of them.
+  - Not checked here: a real iPhone. Web text metrics differ a little from iOS (Inter is slightly wider than SF Pro, so real phones should have a bit more room), and the iOS page sheet height is an estimate (safe-area top plus 10 pt).
 - 2026-11-25: 1.0.7 build 8 (b42c135). Keyword-only release, no app code changes. Live in the store: 1.0.6 build 7.
   - app.json: version 1.0.6 to 1.0.7, ios.buildNumber 7 to 8.
   - store/metadata.md:
