@@ -13,6 +13,8 @@ import * as Haptics from 'expo-haptics';
 import { useTheme, fonts, Theme } from '../theme';
 import { useApp } from '../state';
 import { LockOverlay } from '../LockGate';
+import { nextDayHint } from '../hints';
+import { HintLine, useHint } from '../feedback';
 import {
   deleteSession,
   getMarks,
@@ -64,6 +66,7 @@ export default function RollCall({
   const [marks, setMarks] = useState<Record<number, Mark>>({});
   const [editingTitle, setEditingTitle] = useState(false);
   const [title, setTitle] = useState('');
+  const dateHint = useHint();
 
   const load = useCallback(async () => {
     if (!sessionId) return;
@@ -98,7 +101,11 @@ export default function RollCall({
   const moveDate = async (days: number) => {
     if (!session) return;
     const next = shiftDate(session.date, days);
-    if (next > todayIso()) return;
+    if (next > todayIso()) {
+      const why = nextDayHint(session.date, todayIso());
+      if (why) dateHint.show(why);
+      return;
+    }
     await updateSession(session.id, next, session.title, session.note);
     await load();
     bumpData();
@@ -184,13 +191,26 @@ export default function RollCall({
               <Text style={[styles.arrow, { color: theme.accent }]}>‹</Text>
             </Pressable>
             <Text style={[styles.date, { color: theme.text }]}>{session ? prettyDate(session.date, false) : ''}</Text>
-            <Pressable onPress={() => moveDate(1)} hitSlop={10}>
+            <Pressable
+              onPress={() => moveDate(1)}
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel="Next day"
+              accessibilityState={{ disabled: !session || nextDayHint(session.date, todayIso()) != null }}
+            >
               <Text style={[styles.arrow, { color: session && session.date < todayIso() ? theme.accent : theme.border }]}>›</Text>
             </Pressable>
           </View>
           <Pressable onPress={remove} hitSlop={10}>
             <Text style={[styles.headerAction, { color: theme.danger }]}>Delete</Text>
           </Pressable>
+          {dateHint.text && (
+            <View style={styles.dateHintWrap} pointerEvents="none">
+              <View style={[styles.dateHint, { backgroundColor: theme.card, borderColor: theme.border }]}>
+                <HintLine hint={dateHint} theme={theme} />
+              </View>
+            </View>
+          )}
         </View>
 
         <View style={styles.titleRow}>
@@ -254,9 +274,18 @@ const styles = StyleSheet.create({
     paddingTop: 58,
     paddingBottom: 10,
     borderBottomWidth: StyleSheet.hairlineWidth,
+    zIndex: 10,
   },
   headerAction: { fontSize: 16, fontWeight: fonts.weight.semibold },
   dateRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  // Floats just under the date, over the list, so the rows don't jump while someone is tapping.
+  dateHintWrap: { position: 'absolute', top: '100%', left: 0, right: 0, alignItems: 'center', marginTop: 6 },
+  dateHint: {
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
   arrow: { fontSize: 28, fontWeight: fonts.weight.bold, paddingHorizontal: 6 },
   date: { fontSize: 17, fontWeight: fonts.weight.bold },
   titleRow: { paddingHorizontal: 20, paddingTop: 12 },

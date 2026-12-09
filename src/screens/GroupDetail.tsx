@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
+  Animated,
   FlatList,
   KeyboardAvoidingView,
   Modal,
@@ -25,6 +26,7 @@ import {
   insertPeopleBulk,
   insertPerson,
   insertSession,
+  parseRosterNames,
   Person,
   prettyDate,
   Session,
@@ -36,6 +38,8 @@ import {
 import RollCall from './RollCall';
 import { maybeRequestReview } from '../reviews';
 import { LockOverlay } from '../LockGate';
+import { HINTS, requiredHint } from '../hints';
+import { HintLine, useHint, useShake } from '../feedback';
 
 type Seg = 'sessions' | 'people';
 
@@ -56,6 +60,19 @@ export default function GroupDetail({ groupId, onClose }: { groupId: number | nu
   const [editGroupOpen, setEditGroupOpen] = useState(false);
   const [gName, setGName] = useState('');
   const [gDetail, setGDetail] = useState('');
+  // Buttons that can't act yet say why (hint) and shake the empty field.
+  const addHint = useHint();
+  const addShake = useShake();
+  const pasteHint = useHint();
+  const pasteShake = useShake();
+  const personHint = useHint();
+  const personShake = useShake();
+  const groupHint = useHint();
+  const groupShake = useShake();
+  const addMissing = requiredHint(newName, 'addPerson');
+  const pasteMissing = parseRosterNames(pasteText).length === 0 ? HINTS.pasteRoster : null;
+  const personMissing = requiredHint(editName, 'personName');
+  const groupMissing = requiredHint(gName, 'groupName');
 
   const load = useCallback(async () => {
     if (!groupId) return;
@@ -98,13 +115,23 @@ export default function GroupDetail({ groupId, onClose }: { groupId: number | nu
   };
 
   const addPerson = async () => {
-    if (!groupId || !newName.trim()) return;
+    if (addMissing) {
+      addHint.show(addMissing);
+      addShake.shake();
+      return;
+    }
+    if (!groupId) return;
     await insertPerson(groupId, newName);
     setNewName('');
     bumpData();
   };
 
   const addPasted = async () => {
+    if (pasteMissing) {
+      pasteHint.show(pasteMissing);
+      pasteShake.shake();
+      return;
+    }
     if (!groupId) return;
     const n = await insertPeopleBulk(groupId, pasteText);
     setPasteOpen(false);
@@ -121,8 +148,9 @@ export default function GroupDetail({ groupId, onClose }: { groupId: number | nu
 
   const saveEdit = async () => {
     if (!editPerson) return;
-    if (!editName.trim()) {
-      Alert.alert('Name required');
+    if (personMissing) {
+      personHint.show(personMissing);
+      personShake.shake();
       return;
     }
     await updatePerson(editPerson.id, editName, editNote);
@@ -161,7 +189,12 @@ export default function GroupDetail({ groupId, onClose }: { groupId: number | nu
   };
 
   const saveGroup = async () => {
-    if (!group || !gName.trim()) return;
+    if (groupMissing) {
+      groupHint.show(groupMissing);
+      groupShake.shake();
+      return;
+    }
+    if (!group) return;
     await updateGroup(group.id, gName, gDetail);
     setEditGroupOpen(false);
     bumpData();
@@ -284,7 +317,7 @@ export default function GroupDetail({ groupId, onClose }: { groupId: number | nu
               contentContainerStyle={styles.list}
               ListHeaderComponent={
                 <View style={{ marginBottom: 10 }}>
-                  <View style={[styles.addRow, { backgroundColor: theme.card, borderColor: theme.border }]}>
+                  <Animated.View style={[styles.addRow, { backgroundColor: theme.card, borderColor: theme.border }, addShake.style]}>
                     <TextInput
                       style={[styles.addInput, { color: theme.text }]}
                       value={newName}
@@ -296,10 +329,16 @@ export default function GroupDetail({ groupId, onClose }: { groupId: number | nu
                       onSubmitEditing={addPerson}
                       autoCapitalize="words"
                     />
-                    <Pressable onPress={addPerson} hitSlop={8}>
-                      <Text style={[styles.addBtn, { color: theme.accent }]}>Add</Text>
+                    <Pressable
+                      onPress={addPerson}
+                      hitSlop={8}
+                      accessibilityRole="button"
+                      accessibilityState={{ disabled: addMissing != null }}
+                    >
+                      <Text style={[styles.addBtn, { color: theme.accent, opacity: addMissing ? 0.4 : 1 }]}>Add</Text>
                     </Pressable>
-                  </View>
+                  </Animated.View>
+                  <HintLine hint={addHint} theme={theme} style={styles.addHint} />
                   <Pressable onPress={() => setPasteOpen(true)} style={styles.pasteLink}>
                     <Text style={[styles.pasteText, { color: theme.accent }]}>Paste a whole roster…</Text>
                   </Pressable>
@@ -335,21 +374,29 @@ export default function GroupDetail({ groupId, onClose }: { groupId: number | nu
                 <Text style={[styles.sheetAction, { color: theme.textSecondary }]}>Cancel</Text>
               </Pressable>
               <Text style={[styles.sheetTitle, { color: theme.text }]}>Paste roster</Text>
-              <Pressable onPress={addPasted} hitSlop={10}>
-                <Text style={[styles.sheetAction, { color: theme.accent, fontWeight: fonts.weight.bold }]}>Add</Text>
+              <Pressable
+                onPress={addPasted}
+                hitSlop={10}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: pasteMissing != null }}
+              >
+                <Text style={[styles.sheetAction, styles.sheetSave, { color: theme.accent, opacity: pasteMissing ? 0.4 : 1 }]}>Add</Text>
               </Pressable>
+              <HintLine hint={pasteHint} theme={theme} style={styles.sheetHint} />
             </View>
             <Text style={[styles.hint, { color: theme.textSecondary }]}>One name per line, or separated by commas.</Text>
-            <TextInput
-              style={[styles.pasteBox, { color: theme.text, backgroundColor: theme.card, borderColor: theme.border }]}
-              value={pasteText}
-              onChangeText={setPasteText}
-              multiline
-              autoFocus
-              placeholder={'Ava Johnson\nLiam Chen\nSofia Martinez'}
-              placeholderTextColor={theme.textFaint}
-              textAlignVertical="top"
-            />
+            <Animated.View style={[styles.pasteWrap, pasteShake.style]}>
+              <TextInput
+                style={[styles.pasteBox, { color: theme.text, backgroundColor: theme.card, borderColor: theme.border }]}
+                value={pasteText}
+                onChangeText={setPasteText}
+                multiline
+                autoFocus
+                placeholder={'Ava Johnson\nLiam Chen\nSofia Martinez'}
+                placeholderTextColor={theme.textFaint}
+                textAlignVertical="top"
+              />
+            </Animated.View>
             <LockOverlay />
           </View>
         </Modal>
@@ -362,17 +409,25 @@ export default function GroupDetail({ groupId, onClose }: { groupId: number | nu
                 <Text style={[styles.sheetAction, { color: theme.textSecondary }]}>Cancel</Text>
               </Pressable>
               <Text style={[styles.sheetTitle, { color: theme.text }]}>Edit person</Text>
-              <Pressable onPress={saveEdit} hitSlop={10}>
-                <Text style={[styles.sheetAction, { color: theme.accent, fontWeight: fonts.weight.bold }]}>Save</Text>
+              <Pressable
+                onPress={saveEdit}
+                hitSlop={10}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: personMissing != null }}
+              >
+                <Text style={[styles.sheetAction, styles.sheetSave, { color: theme.accent, opacity: personMissing ? 0.4 : 1 }]}>Save</Text>
               </Pressable>
+              <HintLine hint={personHint} theme={theme} style={styles.sheetHint} />
             </View>
             <Text style={[styles.label, { color: theme.textSecondary }]}>Name</Text>
-            <TextInput
-              style={[styles.input, { color: theme.text, backgroundColor: theme.card, borderColor: theme.border }]}
-              value={editName}
-              onChangeText={setEditName}
-              autoCapitalize="words"
-            />
+            <Animated.View style={personShake.style}>
+              <TextInput
+                style={[styles.input, { color: theme.text, backgroundColor: theme.card, borderColor: theme.border }]}
+                value={editName}
+                onChangeText={setEditName}
+                autoCapitalize="words"
+              />
+            </Animated.View>
             <Text style={[styles.label, { color: theme.textSecondary }]}>Note (optional)</Text>
             <TextInput
               style={[styles.input, { color: theme.text, backgroundColor: theme.card, borderColor: theme.border }]}
@@ -404,16 +459,24 @@ export default function GroupDetail({ groupId, onClose }: { groupId: number | nu
                 <Text style={[styles.sheetAction, { color: theme.textSecondary }]}>Cancel</Text>
               </Pressable>
               <Text style={[styles.sheetTitle, { color: theme.text }]}>Edit group</Text>
-              <Pressable onPress={saveGroup} hitSlop={10}>
-                <Text style={[styles.sheetAction, { color: theme.accent, fontWeight: fonts.weight.bold }]}>Save</Text>
+              <Pressable
+                onPress={saveGroup}
+                hitSlop={10}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: groupMissing != null }}
+              >
+                <Text style={[styles.sheetAction, styles.sheetSave, { color: theme.accent, opacity: groupMissing ? 0.4 : 1 }]}>Save</Text>
               </Pressable>
+              <HintLine hint={groupHint} theme={theme} style={styles.sheetHint} />
             </View>
             <Text style={[styles.label, { color: theme.textSecondary }]}>Group name</Text>
-            <TextInput
-              style={[styles.input, { color: theme.text, backgroundColor: theme.card, borderColor: theme.border }]}
-              value={gName}
-              onChangeText={setGName}
-            />
+            <Animated.View style={groupShake.style}>
+              <TextInput
+                style={[styles.input, { color: theme.text, backgroundColor: theme.card, borderColor: theme.border }]}
+                value={gName}
+                onChangeText={setGName}
+              />
+            </Animated.View>
             <Text style={[styles.label, { color: theme.textSecondary }]}>Detail</Text>
             <TextInput
               style={[styles.input, { color: theme.text, backgroundColor: theme.card, borderColor: theme.border }]}
@@ -469,9 +532,14 @@ const styles = StyleSheet.create({
   personNote: { fontSize: 12, marginTop: 2 },
   sheet: { flex: 1, padding: 20 },
   sheetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
+  sheetSave: { fontWeight: fonts.weight.bold },
+  // Hangs just under Save, in the header's bottom margin, so nothing below moves.
+  sheetHint: { position: 'absolute', right: 0, top: '100%', marginTop: 1 },
+  addHint: { marginTop: 6 },
   sheetTitle: { fontSize: 17, fontWeight: fonts.weight.bold },
   sheetAction: { fontSize: 16 },
   hint: { fontSize: 13, marginBottom: 10 },
+  pasteWrap: { flex: 1, maxHeight: 360 },
   pasteBox: { flex: 1, borderWidth: 1, borderRadius: 10, padding: 12, fontSize: 16, maxHeight: 360 },
   label: { fontSize: 12, fontWeight: fonts.weight.semibold, marginBottom: 6, marginTop: 10 },
   input: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 11, fontSize: 17 },

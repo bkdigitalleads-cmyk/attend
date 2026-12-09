@@ -25,9 +25,14 @@ import {
 import { getTrialEligibleIds, trialLabel } from '../trial';
 import { cancelTrialReminder, scheduleTrialReminderIfTrial } from '../reminder';
 import { maybeRequestReview } from '../reviews';
+import { HINTS } from '../hints';
+import { HintLine, useHint } from '../feedback';
 
 /** On the first-launch paywall the ✕ appears after this delay. */
 const ONBOARDING_CLOSE_DELAY_MS = 3000;
+
+/** After a successful purchase, Continue shows its check mark this long before the screen closes. */
+const DONE_MS = 1000;
 
 /** Text in the pinned bar grows at most this much with large Dynamic Type, so the bar never pushes Continue off screen. */
 const BAR_TEXT_SCALE = 1.3;
@@ -57,13 +62,15 @@ export default function PaywallModal({ privacyUrl, onboarding = false }: { priva
   const compact = height < 700;
   const scrollRef = useRef<ScrollView>(null);
   const [scrollBox, setScrollBox] = useState({ view: 0, content: 0 });
-  const { paywallVisible, hidePaywall, setIsPro } = useApp();
+  const { paywallVisible, paywallContext, hidePaywall, setIsPro } = useApp();
   const [offering, setOffering] = useState<PurchasesOffering | null>(null);
   const [selected, setSelected] = useState<PurchasesPackage | null>(null);
   // Product ids whose free trial this Apple ID can still get (RevenueCat eligibility check).
   const [trialEligible, setTrialEligible] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [purchasing, setPurchasing] = useState(false);
+  const [bought, setBought] = useState(false);
+  const continueHint = useHint();
   const [restoring, setRestoring] = useState(false);
   const [canClose, setCanClose] = useState(!onboarding);
 
@@ -76,6 +83,7 @@ export default function PaywallModal({ privacyUrl, onboarding = false }: { priva
 
   useEffect(() => {
     if (!paywallVisible) return;
+    setBought(false);
     setLoading(true);
     (async () => {
       const off = await getOffering();
@@ -107,9 +115,13 @@ export default function PaywallModal({ privacyUrl, onboarding = false }: { priva
     setPurchasing(false);
     if (res.ok && res.isPro) {
       setIsPro(true);
-      hidePaywall();
+      // A check mark on Continue for about a second, then close.
+      setBought(true);
       // Only does anything when this purchase started a free trial and notifications are allowed.
-      const reminded = await scheduleTrialReminderIfTrial();
+      const reminder = scheduleTrialReminderIfTrial();
+      await new Promise((r) => setTimeout(r, DONE_MS));
+      hidePaywall();
+      const reminded = await reminder;
       Alert.alert(
         'You’re all set',
         `Pro is on. Take roll, then export the report whenever you need it.${
@@ -214,7 +226,7 @@ export default function PaywallModal({ privacyUrl, onboarding = false }: { priva
           </Pressable>
 
           <Text style={[styles.title, compact && styles.titleCompact, { color: theme.text }]}>
-            Take roll in seconds.{'\n'}Hand in the report.
+            {paywallContext === 'reportPreview' ? 'Hand in this report.' : 'Take roll in seconds.\nHand in the report.'}
           </Text>
           <Text style={[styles.subtitle, compact && styles.subtitleCompact, { color: theme.textSecondary }]}>
             {lifetimeFree
@@ -336,8 +348,12 @@ export default function PaywallModal({ privacyUrl, onboarding = false }: { priva
                         : 'Continue'
                 }
                 onPress={buy}
-                disabled={purchasing || !selected}
+                disabled={purchasing || bought || !selected}
+                onDisabledPress={() => !selected && continueHint.show(HINTS.pickPlan)}
+                busy={purchasing}
+                done={bought}
               />
+              <HintLine hint={continueHint} theme={theme} style={styles.hint} />
               {/* Copy lever 3: "No payment now" on trial tiers. */}
               {selected?.packageType === 'LIFETIME' ? (
                 <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.noPayment, { color: theme.success }]}>
@@ -400,6 +416,7 @@ const styles = StyleSheet.create({
   pkgPrice: { fontSize: 17, fontWeight: fonts.weight.bold, marginLeft: 10 },
   unavailable: { textAlign: 'center', marginVertical: 12, fontSize: 15 },
   noPayment: { fontSize: 13, textAlign: 'center', fontWeight: fonts.weight.semibold },
+  hint: { textAlign: 'center' },
   bottom: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 20, paddingTop: 10, gap: 6 },
   legalText: { fontSize: 11, lineHeight: 15, textAlign: 'center' },
   legalLinks: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 6 },

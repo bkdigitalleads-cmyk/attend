@@ -1,4 +1,4 @@
-# Attendance Tracker: Check In, App Store metadata (current for 1.0.7)
+# Attendance Tracker: Check In, App Store metadata (current for 1.0.9)
 
 ## Identity
 - **App name (28/30):** `Attendance Tracker: Check In`
@@ -14,10 +14,14 @@ Connect the subtitle was `Class & Team Roster` (19/30).
 
 ## Keywords (no title or subtitle words; no spaces after commas)
 
-Changed in 1.0.6. The US store indexes both en-US and es-MX, so the two sets do not repeat each other.
+Changed in 1.0.9 (en-US only). The US store indexes both en-US and es-MX, so the two sets do not repeat each other.
 
-**en-US (97/100):**
-`roll,call,sign,sheet,coach,teacher,student,church,sunday,school,daycare,guest,list,scout,club,log`
+**en-US (97/100), from 1.0.9:**
+`roll,call,sheet,coach,teacher,student,church,sunday,school,daycare,scout,club,log,absence,manager`
+
+Compared with 1.0.6 to 1.0.8: dropped `sign`, `guest`, `list`; added `absence`, `manager`.
+
+en-US from 1.0.6 to 1.0.8 (97/100): `roll,call,sign,sheet,coach,teacher,student,church,sunday,school,daycare,guest,list,scout,club,log`
 
 **es-MX (99/100), English keywords on purpose:**
 `classroom,youth,group,event,visitor,headcount,camp,gym,practice,member,staff,employee,register,kids`
@@ -82,6 +86,9 @@ Privacy Policy: https://bkdigitalleads-cmyk.github.io/attend/privacy.html
 
 ## Promotional text (<=170)
 Take roll in one tap: everyone starts present, tap only the exceptions. Export the attendance report as PDF or CSV. Offline, no account.
+
+## What's New (1.0.9) (draft)
+Free users can now see a preview of their own attendance report before upgrading. Buttons that can't do anything yet now say what is missing.
 
 ## What's New (1.0.7)
 Small fixes and improvements.
