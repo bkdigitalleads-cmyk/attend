@@ -2,7 +2,7 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
-- 2026-12-09: 1.0.9 build 10, prepared on branch claude/attend-1.0.9 (PR, not merged, no EAS run). main before this: 1.0.8 build 9.
+- 2026-12-09: 1.0.9 build 10 (d4ca1fd), prepared on branch claude/attend-1.0.9 (PR, not merged, no EAS run). main before this: 1.0.8 build 9.
   - Report preview (new src/screens/ReportPreview.tsx, src/report.ts buildPreviewHtml, src/screens/Report.tsx, new src/gating.ts):
     - A free user who taps Create PDF on a group with sessions now sees their own report first: the exact HTML buildReportHtml makes (this group's names, dates, totals, org name and signature name), full screen and scrollable, with a diagonal "Preview" mark drawn over every page height (792 x 612, letter landscape), corner to corner. One button pinned at the bottom, "Get this report as a PDF", closes the preview and opens the upgrade screen 450 ms later (the same close-then-open pattern as the 5-session cap, AUDIT 1). A close button sits top right. The Face ID lock overlay covers it like every other roster Modal.
     - No way to print, share, copy or save from the preview: it is a WebView with JavaScript off, text interaction off, an empty long-press menu, no link previews or data detectors, no navigation, no cache. It never calls expo-print, expo-sharing or the file system; the system print dialog is not used. Screenshots can't be blocked on iOS, which is what the mark is for.
