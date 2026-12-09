@@ -2,10 +2,10 @@ import * as SQLite from 'expo-sqlite';
 
 /**
  * Attendance Tracker data model (distinct from every sibling app):
- *   groups   — a class, team, club, room, crew
- *   people   — members of one group
- *   sessions — one meeting / practice / class on a date
- *   marks    — one status per (session, person)
+ *   groups:   a class, team, club, room, crew
+ *   people:   members of one group
+ *   sessions: one meeting / practice / class on a date
+ *   marks:    one status per (session, person)
  */
 
 export const STATUSES = ['present', 'absent', 'late', 'excused'] as const;
@@ -195,12 +195,17 @@ export async function insertPerson(groupId: number, name: string, note = ''): Pr
   return res.lastInsertRowId;
 }
 
-/** Paste a roster: one name per line (or comma separated). Returns count added. */
-export async function insertPeopleBulk(groupId: number, text: string): Promise<number> {
-  const names = text
+/** The names in a pasted roster: one per line, or separated by commas or semicolons. */
+export function parseRosterNames(text: string): string[] {
+  return text
     .split(/[\n,;]+/)
     .map((s) => s.trim())
     .filter((s) => s.length > 0);
+}
+
+/** Paste a roster: one name per line (or comma separated). Returns count added. */
+export async function insertPeopleBulk(groupId: number, text: string): Promise<number> {
+  const names = parseRosterNames(text);
   const db = await getDb();
   let n = 0;
   await db.withTransactionAsync(async () => {

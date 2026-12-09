@@ -2,6 +2,39 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
+- 2026-12-09: 1.0.9 build 10 (d4ca1fd), prepared on branch claude/attend-1.0.9 (PR, not merged, no EAS run). main before this: 1.0.8 build 9.
+  - Report preview (new src/screens/ReportPreview.tsx, src/report.ts buildPreviewHtml, src/screens/Report.tsx, new src/gating.ts):
+    - A free user who taps Create PDF on a group with sessions now sees their own report first: the exact HTML buildReportHtml makes (this group's names, dates, totals, org name and signature name), full screen and scrollable, with a diagonal "Preview" mark drawn over every page height (792 x 612, letter landscape), corner to corner. One button pinned at the bottom, "Get this report as a PDF", closes the preview and opens the upgrade screen 450 ms later (the same close-then-open pattern as the 5-session cap, AUDIT 1). A close button sits top right. The Face ID lock overlay covers it like every other roster Modal.
+    - No way to print, share, copy or save from the preview: it is a WebView with JavaScript off, text interaction off, an empty long-press menu, no link previews or data detectors, no navigation, no cache. It never calls expo-print, expo-sharing or the file system; the system print dialog is not used. Screenshots can't be blocked on iOS, which is what the mark is for.
+    - No sessions yet: unchanged (upgrade screen). Pro: no preview, Create PDF works as before. CSV for free users: unchanged (upgrade screen).
+    - Upgrade screen opened from the preview: only the headline changes, to "Hand in this report." (new paywallContext / showPaywallFor in src/state.tsx). Plan order, prices, wording and the pinned bottom bar are the same. Every other way into the upgrade screen resets it to the normal headline.
+    - New dependency: react-native-webview 13.16.1, the version Expo SDK 57 lists in bundledNativeModules.json. It is a native module, so it only works in a new build (this one). Rendering the report's HTML in the app needs a WebView; nothing else in the project can show HTML.
+    - The PDF's signature line put an em dash between the name and "Teacher / coach signature"; it is now a comma ("Ms. Rivera, Teacher / coach signature"). This also changes the real PDF.
+  - Buttons that explain themselves (new src/hints.ts, src/feedback.tsx, PillButton in src/components.tsx): a disabled button now shows one short red line next to it when tapped, read out by VoiceOver, gone after about 2.6 seconds:
+    - New group > Save and Edit group > Save with no name: "Name the group first." (was an alert for New group, nothing for Edit group)
+    - People > Add with an empty box (button or return key): "Type a name first." (was nothing)
+    - Edit person > Save with no name: "Add a name first." (was an alert with no text)
+    - Paste roster > Add with no names: "Paste at least one name first." (used to close the sheet and add nobody)
+    - Roll call > next-day arrow on a session already dated today: "A session can’t be moved past today." (was nothing)
+    - Report > Create PDF or Export CSV while an export runs: "Wait for the current export to finish."
+    - Settings > Restore purchases while a restore runs: "Still checking your purchases."
+    - Upgrade screen > Continue with no plan selected: "Pick a plan first." (in practice a plan is always preselected)
+    - Save, Add and the paste Add now look faded while their required field is empty, and report as disabled to VoiceOver; a tap still gives the hint.
+  - Progress: Continue on the upgrade screen and Create PDF show a small spinner next to their existing busy words ("One moment…", "Working…") and a check mark for about a second on success. After a purchase the upgrade screen now closes after that second, then shows the same "You’re all set" alert. Failure: the button goes back to normal and the existing error alert shows. The spinner sits outside the text line, so the buttons do not change size. While busy the button is no longer faded.
+  - Shake: the required field (group name, person name, the add-name box, the paste box) shakes briefly with the app's existing haptic (Haptics.selectionAsync, the roll-call tap) when someone tries to save it empty. With Reduce Motion on there is no shake, only the haptic.
+  - store/metadata.md: en-US keywords (97/100) `roll,call,sheet,coach,teacher,student,church,sunday,school,daycare,scout,club,log,absence,manager` (drops sign, guest, list; adds absence, manager). No word from the name or subtitle, no overlap with es-MX. What's New (1.0.9) drafted.
+  - app.json: version 1.0.8 to 1.0.9, ios.buildNumber 9 to 10.
+  - Tests (new, the repo had none): `npm test` runs 15 checks with Node's built-in runner, no new packages (tests/README.md). Gating: free never gets an export and sees the preview, Pro never sees the preview, CSV unchanged, the preview HTML is the real report plus the mark, the preview screen imports nothing that prints, shares, copies or saves and sets the locked-down WebView props, only the export branch makes a file. Hints: every message is one short line with no dashes, the field checks, and a scan that every disabled button in the app has a message (the one exception is below). Both kinds of check were seen to fail when the code was broken on purpose.
+  - Checked: npx tsc --noEmit clean. npm test 15/15. npx expo export bundles iOS and Android (773 modules each). npx expo-doctor 20/21, the same `newArchEnabled` schema note as before. Renders in docs/design/preview-1.0.9/ (React Native Web and Chromium in a scratch copy, with an in-memory database of 14 people and 12 sessions, a mocked RevenueCat offering, Inter font, 6.3 inch insets; the WebView drawn as a sandboxed, scaled iframe). Not in the EAS build paths.
+  - Not checked here: a real iPhone. Needs TestFlight: the WebView's shrink-to-fit scale and pinch zoom, that long-press shows no menu, the spinner and check on a real purchase and PDF, the shake and haptic, and Reduce Motion.
+  - Noticed, not changed:
+    - The first-launch upgrade screen's close button is invisible and does nothing for its first 3 seconds. Left without a hint on purpose: it is hidden, and the App Review notes describe the delay.
+    - The upgrade screen's "Restore purchases" link ignores taps while restoring, but its text already says "Restoring…". Left so the upgrade screen's wording stays as it is.
+    - The preview is one continuous sheet; the real PDF breaks into letter landscape pages, so the marks repeat every page height rather than at the PDF's exact page breaks.
+    - The check mark on Create PDF appears after the share sheet closes, also when the person cancelled sharing; iOS does not tell the app which.
+    - In dark mode the main button is white text on amber (#F2B544), about 1.9:1 contrast, everywhere in the app (including the new "Get this report as a PDF"). Worth a darker text colour on amber.
+    - On the Report tab the export cards sit below the "By person" list, so with a big group a free user has to scroll to find Create PDF.
+    - Still open from earlier entries: expo-doctor's `newArchEnabled` note, CLAUDE.md's out-of-date subtitle note, the em dash in privacy.html's heading, refreshPro() unused.
 - 2026-11-30: 1.0.8 build 9 (920a7d5). Paywall layout fix, no offer change. Live in the store: 1.0.7 build 8.
   - Bug (Brian's iPhone, 6.3 inch, iOS 26, 1.0.7 build 8): with Yearly, Weekly and Lifetime, the first screen of the paywall showed the headline, the five features, Yearly and half of Weekly, then the pinned legal lines. Lifetime and Continue were below the fold inside the scroll area, with nothing hinting that it scrolls. Reproduced in the web renderer: Continue was off screen at every size, even 6.9 inch. Chores has the same bug and gets the same fix.
   - Fix (src/screens/Paywall.tsx, used by both the first-launch and the in-app paywall):

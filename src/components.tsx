@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { Theme, fonts } from './theme';
 
 export function Card({
@@ -24,36 +24,61 @@ export function Card({
   );
 }
 
+/**
+ * The app's main button.
+ *   disabled        - drawn faded. A tap calls onDisabledPress (to say what is
+ *                     missing) instead of onPress; without it the tap does nothing.
+ *   busy            - a small spinner to the left of the label while work runs.
+ *   done            - a check mark in place of the label (about a second after success).
+ * The spinner sits outside the text line, so the button never changes size.
+ */
 export function PillButton({
   theme,
   label,
   onPress,
   kind = 'primary',
   disabled = false,
+  onDisabledPress,
+  busy = false,
+  done = false,
 }: {
   theme: Theme;
   label: string;
   onPress: () => void;
   kind?: 'primary' | 'ghost';
   disabled?: boolean;
+  onDisabledPress?: () => void;
+  busy?: boolean;
+  done?: boolean;
 }) {
   const bg = kind === 'primary' ? theme.accent : 'transparent';
   const fg = kind === 'primary' ? '#FFFFFF' : theme.accent;
+  const showDone = done && !busy;
   return (
     <Pressable
-      onPress={onPress}
-      disabled={disabled}
+      onPress={disabled ? onDisabledPress : onPress}
+      disabled={disabled && !onDisabledPress}
+      accessibilityRole="button"
+      accessibilityLabel={showDone ? 'Done' : label}
+      accessibilityState={{ disabled, busy }}
       style={({ pressed }) => [
         styles.pill,
         {
           backgroundColor: bg,
           borderColor: theme.accent,
           borderWidth: kind === 'ghost' ? 1 : 0,
-          opacity: disabled ? 0.5 : pressed ? 0.85 : 1,
+          opacity: disabled && !busy && !showDone ? 0.5 : pressed && !disabled ? 0.85 : 1,
         },
       ]}
     >
-      <Text style={[styles.pillLabel, { color: fg }]}>{label}</Text>
+      <View>
+        {busy && (
+          <View style={styles.spinnerSlot}>
+            <ActivityIndicator size="small" color={fg} />
+          </View>
+        )}
+        <Text style={[styles.pillLabel, { color: fg }]}>{showDone ? '✓' : label}</Text>
+      </View>
     </Pressable>
   );
 }
@@ -148,6 +173,14 @@ const styles = StyleSheet.create({
   pillLabel: {
     fontSize: 16,
     fontWeight: fonts.weight.semibold,
+  },
+  spinnerSlot: {
+    position: 'absolute',
+    right: '100%',
+    top: 0,
+    bottom: 0,
+    marginRight: 8,
+    justifyContent: 'center',
   },
   sectionTitle: {
     fontSize: 13,

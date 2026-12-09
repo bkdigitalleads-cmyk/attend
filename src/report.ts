@@ -8,8 +8,8 @@
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getGroupReport, GroupReport, STATUS_SHORT, prettyDate } from './db';
-import { Settings } from './state';
+import { getGroupReport, STATUS_SHORT, prettyDate, type GroupReport } from './db';
+import type { Settings } from './state';
 
 function esc(s: string): string {
   return s
@@ -129,11 +129,47 @@ export function buildReportHtml(rep: GroupReport, settings: Settings): string {
   </table>
   ${rep.sessions.length > 0 ? `<h2>Register</h2>${grids}<div class="legend">P present · L late · A absent · E excused · dot means not marked</div>` : ''}
   <div class="sig">
-    <div>${settings.leaderName ? esc(settings.leaderName) + ' — ' : ''}Teacher / coach signature</div>
+    <div>${settings.leaderName ? esc(settings.leaderName) + ', ' : ''}Teacher / coach signature</div>
     <div>Date</div>
   </div>
   <div class="footer">Recorded with Attendance Tracker: Check In for iPhone. All data stays on the device.</div>
 </body></html>`;
+}
+
+/**
+ * The free-user preview: the exact HTML buildReportHtml makes, plus a
+ * diagonal "Preview" mark once per page height (letter landscape, 792 x 612)
+ * drawn on top of the content, and CSS that turns off text selection and the
+ * long-press menu. Shown in a WebView with JavaScript off (ReportPreview.tsx);
+ * nothing here can print, share or save.
+ */
+export const PREVIEW_PAGE = { width: 792, height: 612 };
+
+// Corner to corner: the angle of the page's diagonal, text wide enough to reach both corners.
+const PREVIEW_ANGLE = -Math.round((Math.atan2(PREVIEW_PAGE.height, PREVIEW_PAGE.width) * 1800) / Math.PI) / 10;
+const PREVIEW_MARK_SVG =
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${PREVIEW_PAGE.width}" height="${PREVIEW_PAGE.height}">` +
+  `<text x="${PREVIEW_PAGE.width / 2}" y="${PREVIEW_PAGE.height / 2}" transform="rotate(${PREVIEW_ANGLE} ${PREVIEW_PAGE.width / 2} ${PREVIEW_PAGE.height / 2})"` +
+  ` text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, Helvetica, Arial, sans-serif"` +
+  ` font-size="185" font-weight="800" letter-spacing="8" fill="#1f3a93" fill-opacity="0.17"` +
+  ` stroke="#1f3a93" stroke-opacity="0.3" stroke-width="2">Preview</text></svg>`;
+
+const PREVIEW_HEAD = `<meta name="viewport" content="width=${PREVIEW_PAGE.width + 24}, user-scalable=yes, maximum-scale=4" />
+<style>
+  html { background: #dfe3ec; }
+  body { position: relative; box-sizing: border-box; width: ${PREVIEW_PAGE.width}px; min-height: ${PREVIEW_PAGE.height}px; margin: 12px auto; padding: 28px; background: #fff; box-shadow: 0 1px 6px rgba(20, 27, 46, .18); }
+  * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .preview-mark { position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 10; pointer-events: none;
+    background-image: url("data:image/svg+xml,${encodeURIComponent(PREVIEW_MARK_SVG)}");
+    background-repeat: repeat-y; background-size: ${PREVIEW_PAGE.width}px ${PREVIEW_PAGE.height}px; }
+</style>
+`;
+
+export function buildPreviewHtml(reportHtml: string): string {
+  // User text in the report is escaped, so the first </head> and </body> are the document's own.
+  return reportHtml
+    .replace('</head>', `${PREVIEW_HEAD}</head>`)
+    .replace('</body>', '<div class="preview-mark" aria-hidden="true"></div>\n</body>');
 }
 
 export async function generateAndSharePdf(groupId: number): Promise<void> {
