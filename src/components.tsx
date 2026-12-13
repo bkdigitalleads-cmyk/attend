@@ -52,7 +52,7 @@ export function PillButton({
   done?: boolean;
 }) {
   const bg = kind === 'primary' ? theme.accent : 'transparent';
-  const fg = kind === 'primary' ? '#FFFFFF' : theme.accent;
+  const fg = kind === 'primary' ? theme.onAccent : theme.accent;
   const showDone = done && !busy;
   return (
     <Pressable

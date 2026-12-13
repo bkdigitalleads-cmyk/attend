@@ -6,6 +6,7 @@ const STUBBED = new Set([
   'expo-sharing',
   'expo-sqlite',
   '@react-native-async-storage/async-storage',
+  'react-native',
 ]);
 const STUB = new URL('./stubs/native.mjs', import.meta.url).href;
 

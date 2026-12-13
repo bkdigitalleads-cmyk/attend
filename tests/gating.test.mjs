@@ -123,3 +123,14 @@ test('upgrade screen opened from the preview changes only the headline', () => {
   assert.ok(paywall.includes("paywallContext === 'reportPreview' ? 'Hand in this report.' : 'Take roll in seconds.\\nHand in the report.'"));
   assert.equal(paywall.split('paywallContext').length, 3, 'paywallContext is read once and used once');
 });
+
+test('Report tab: the export cards come before the By person list', () => {
+  const screen = src('src/screens/Report.tsx');
+  const jsx = screen.slice(screen.indexOf('  return (\n    <ScrollView'));
+  const stats = jsx.indexOf('styles.statsCard');
+  const pdf = jsx.indexOf('Attendance report PDF');
+  const csv = jsx.indexOf('CSV spreadsheet');
+  const byPerson = jsx.indexOf('>By person<');
+  for (const [name, i] of [['stats', stats], ['PDF card', pdf], ['CSV card', csv], ['By person', byPerson]]) assert.ok(i > 0, name);
+  assert.ok(stats < pdf && pdf < csv && csv < byPerson, 'order is stats, PDF, CSV, By person');
+});

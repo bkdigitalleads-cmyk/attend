@@ -139,38 +139,15 @@ export default function ReportScreen() {
         </ScrollView>
       )}
 
+      {/* Stats, then Export, then By person: with a big group Create PDF stays on the first screen. */}
       {rep ? (
-        <>
-          <Card theme={theme} style={styles.statsCard}>
-            <View style={styles.statRow}>
-              <Stat label="Sessions" value={String(rep.sessions.length)} theme={theme} />
-              <Stat label="People" value={String(rep.totals.length)} theme={theme} />
-              <Stat label="Average" value={`${rep.avgPct}%`} theme={theme} />
-            </View>
-          </Card>
-
-          <SectionTitle theme={theme}>By person</SectionTitle>
-          <Card theme={theme} style={{ paddingVertical: 4 }}>
-            {rep.totals.length === 0 ? (
-              <Text style={[styles.emptyRow, { color: theme.textSecondary }]}>No people yet.</Text>
-            ) : (
-              rep.totals.map((t, i) => (
-                <View key={t.person.id} style={[styles.personRow, i > 0 && { borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth }]}>
-                  <Text style={[styles.personName, { color: t.person.active ? theme.text : theme.textFaint }]} numberOfLines={1}>
-                    {t.person.name}
-                  </Text>
-                  <Text style={[styles.personCounts, { color: theme.textFaint }]}>
-                    <Text style={{ color: theme.success }}>{t.present}P</Text> {t.late}L {t.absent}A {t.excused}E
-                  </Text>
-                  <View style={[styles.pctWrap, { backgroundColor: theme.cardAlt }]}>
-                    <View style={[styles.pctBar, { width: `${t.pct}%`, backgroundColor: t.pct >= 90 ? theme.success : t.pct >= 75 ? theme.warn : theme.danger }]} />
-                  </View>
-                  <Text style={[styles.pct, { color: theme.text }]}>{t.pct}%</Text>
-                </View>
-              ))
-            )}
-          </Card>
-        </>
+        <Card theme={theme} style={styles.statsCard}>
+          <View style={styles.statRow}>
+            <Stat label="Sessions" value={String(rep.sessions.length)} theme={theme} />
+            <Stat label="People" value={String(rep.totals.length)} theme={theme} />
+            <Stat label="Average" value={`${rep.avgPct}%`} theme={theme} />
+          </View>
+        </Card>
       ) : (
         <Card theme={theme} style={{ marginTop: 16 }}>
           <Text style={[styles.emptyRow, { color: theme.textSecondary }]}>Add a group and take attendance to see totals here.</Text>
@@ -215,6 +192,32 @@ export default function ReportScreen() {
         />
         <HintLine hint={csvHint} theme={theme} style={styles.hint} />
       </Card>
+
+      {rep && (
+        <>
+          <SectionTitle theme={theme}>By person</SectionTitle>
+          <Card theme={theme} style={{ paddingVertical: 4 }}>
+            {rep.totals.length === 0 ? (
+              <Text style={[styles.emptyRow, { color: theme.textSecondary }]}>No people yet.</Text>
+            ) : (
+              rep.totals.map((t, i) => (
+                <View key={t.person.id} style={[styles.personRow, i > 0 && { borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth }]}>
+                  <Text style={[styles.personName, { color: t.person.active ? theme.text : theme.textFaint }]} numberOfLines={1}>
+                    {t.person.name}
+                  </Text>
+                  <Text style={[styles.personCounts, { color: theme.textFaint }]}>
+                    <Text style={{ color: theme.success }}>{t.present}P</Text> {t.late}L {t.absent}A {t.excused}E
+                  </Text>
+                  <View style={[styles.pctWrap, { backgroundColor: theme.cardAlt }]}>
+                    <View style={[styles.pctBar, { width: `${t.pct}%`, backgroundColor: t.pct >= 90 ? theme.success : t.pct >= 75 ? theme.warn : theme.danger }]} />
+                  </View>
+                  <Text style={[styles.pct, { color: theme.text }]}>{t.pct}%</Text>
+                </View>
+              ))
+            )}
+          </Card>
+        </>
+      )}
       <ReportPreview html={previewHtml} onClose={() => setPreviewHtml(null)} onGetPdf={onPreviewGetPdf} />
     </ScrollView>
   );

@@ -5,3 +5,4 @@ export const printToFileAsync = stub.printToFileAsync;
 export const isAvailableAsync = stub.isAvailableAsync;
 export const shareAsync = stub.shareAsync;
 export const openDatabaseAsync = stub.openDatabaseAsync;
+export const useColorScheme = stub.useColorScheme;
