@@ -2,7 +2,7 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
-- 2026-12-13: 1.0.9 build 10 (unchanged), two decisions from the 1.0.9 "Noticed" list, on the same branch and PR #7 (not merged, no EAS run).
+- 2026-12-13: 1.0.9 build 10 (unchanged, 1589c44), two decisions from the 1.0.9 "Noticed" list, on the same branch and PR #7 (not merged, no EAS run).
   - Dark mode main button (src/theme.ts new `onAccent`, src/components.tsx PillButton): the label, spinner and check mark on an accent fill now use `theme.onAccent`. Light stays white on navy (10.1:1). Dark is the app's dark ink #141B2E on amber #F2B544, 9.3:1 (white was 1.8:1; the earlier note said about 1.9). This is the same ink the Get Pro pill and the BEST VALUE tag already use on amber. It covers every main button: Continue on the upgrade screen, Get this report as a PDF, Create PDF, Take attendance today, Add a group, Unlock, and the first-launch Continue. Nothing else on the upgrade screen changed.
   - Report tab (src/screens/Report.tsx): the order is now the stats card, Export (PDF, then CSV), then By person, so Create PDF is on the first screen whatever the size of the group. The empty state ("Add a group and take attendance...") still sits above Export; By person only shows when there is a report, as before.
   - Tests (tests/theme.test.mjs, new, and one more in tests/gating.test.mjs; tests/hooks.mjs now also stubs react-native): the main button text is at least 4.5:1 on the accent in both themes, PillButton draws text, spinner and check in `onAccent` with no hard-coded white, Continue and Get this report as a PDF are PillButtons, and the Report tab order is stats, PDF, CSV, By person. Both new checks were seen to fail with the old colour and the old order.
