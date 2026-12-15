@@ -11,6 +11,7 @@ import { csvTapAction, pdfTapAction } from '../gating';
 import { HINTS } from '../hints';
 import { HintLine, useHint } from '../feedback';
 import ReportPreview from './ReportPreview';
+import { useAfterDismiss } from '../useAfterDismiss';
 import { maybeRequestReviewAfterExport } from '../reviews';
 
 /** How long the PDF button shows its check mark after a successful export. */
@@ -109,10 +110,12 @@ export default function ReportScreen() {
     }
   };
 
-  // "Get this report as a PDF": the upgrade screen can't present over the preview sheet; close it first.
+  // "Get this report as a PDF": iOS can't present the upgrade screen while the preview is still
+  // on screen or sliding away, so it opens on the preview's onDismiss (fallback timer if that never comes).
+  const afterPreview = useAfterDismiss();
   const onPreviewGetPdf = () => {
+    afterPreview.queue(() => showPaywallFor('reportPreview'));
     setPreviewHtml(null);
-    setTimeout(() => showPaywallFor('reportPreview'), 450);
   };
 
   return (
@@ -218,7 +221,12 @@ export default function ReportScreen() {
           </Card>
         </>
       )}
-      <ReportPreview html={previewHtml} onClose={() => setPreviewHtml(null)} onGetPdf={onPreviewGetPdf} />
+      <ReportPreview
+        html={previewHtml}
+        onClose={() => setPreviewHtml(null)}
+        onGetPdf={onPreviewGetPdf}
+        onDismiss={afterPreview.dismissed}
+      />
     </ScrollView>
   );
 }

@@ -62,7 +62,7 @@ export default function PaywallModal({ privacyUrl, onboarding = false }: { priva
   const compact = height < 700;
   const scrollRef = useRef<ScrollView>(null);
   const [scrollBox, setScrollBox] = useState({ view: 0, content: 0 });
-  const { paywallVisible, paywallContext, hidePaywall, setIsPro } = useApp();
+  const { paywallVisible, paywallModalVisible, paywallShown, paywallContext, hidePaywall, setIsPro } = useApp();
   const [offering, setOffering] = useState<PurchasesOffering | null>(null);
   const [selected, setSelected] = useState<PurchasesPackage | null>(null);
   // Product ids whose free trial this Apple ID can still get (RevenueCat eligibility check).
@@ -197,7 +197,8 @@ export default function PaywallModal({ privacyUrl, onboarding = false }: { priva
 
   return (
     <Modal
-      visible={paywallVisible}
+      visible={paywallModalVisible}
+      onShow={paywallShown}
       animationType="slide"
       presentationStyle="pageSheet"
       onRequestClose={() => canClose && hidePaywall()}

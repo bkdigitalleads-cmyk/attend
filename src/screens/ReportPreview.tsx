@@ -18,16 +18,25 @@ export default function ReportPreview({
   html,
   onClose,
   onGetPdf,
+  onDismiss,
 }: {
   html: string | null;
   onClose: () => void;
   onGetPdf: () => void;
+  /** The Modal's onDismiss (iOS): the preview has fully gone, so the upgrade screen can open. */
+  onDismiss?: () => void;
 }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
 
   return (
-    <Modal visible={html != null} animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose}>
+    <Modal
+      visible={html != null}
+      animationType="slide"
+      presentationStyle="fullScreen"
+      onRequestClose={onClose}
+      onDismiss={onDismiss}
+    >
       <View style={[styles.container, { backgroundColor: theme.bg }]}>
         <View
           style={[

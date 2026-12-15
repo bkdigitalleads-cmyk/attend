@@ -40,6 +40,7 @@ import { maybeRequestReview } from '../reviews';
 import { LockOverlay } from '../LockGate';
 import { HINTS, requiredHint } from '../hints';
 import { HintLine, useHint, useShake } from '../feedback';
+import { useAfterDismiss } from '../useAfterDismiss';
 
 type Seg = 'sessions' | 'people';
 
@@ -73,6 +74,7 @@ export default function GroupDetail({ groupId, onClose }: { groupId: number | nu
   const pasteMissing = parseRosterNames(pasteText).length === 0 ? HINTS.pasteRoster : null;
   const personMissing = requiredHint(editName, 'personName');
   const groupMissing = requiredHint(gName, 'groupName');
+  const afterClose = useAfterDismiss();
 
   const load = useCallback(async () => {
     if (!groupId) return;
@@ -104,9 +106,10 @@ export default function GroupDetail({ groupId, onClose }: { groupId: number | nu
       return;
     }
     if (!isPro && (await countSessions()) >= FREE_SESSION_LIMIT) {
-      // The paywall can't present over this fullScreen sheet; close it first.
+      // The paywall can't present over this fullScreen sheet, nor while it slides away:
+      // close it, and open the paywall on its onDismiss (fallback timer if that never comes).
+      afterClose.queue(showPaywall);
       onClose();
-      setTimeout(showPaywall, 450);
       return;
     }
     const id = await insertSession(groupId, todayIso());
@@ -256,7 +259,13 @@ export default function GroupDetail({ groupId, onClose }: { groupId: number | nu
   );
 
   return (
-    <Modal visible={groupId != null} animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose}>
+    <Modal
+      visible={groupId != null}
+      animationType="slide"
+      presentationStyle="fullScreen"
+      onRequestClose={onClose}
+      onDismiss={afterClose.dismissed}
+    >
       <View style={[styles.container, { backgroundColor: theme.bg }]}>
         <View style={[styles.header, { backgroundColor: theme.card, borderBottomColor: theme.border }]}>
           <Pressable onPress={onClose} hitSlop={10}>

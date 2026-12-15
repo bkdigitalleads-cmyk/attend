@@ -4,12 +4,14 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import { AppState as RNAppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { initPurchases, getIsPro, checkPro, onProChange } from './purchases';
 import { syncTrialReminder } from './reminder';
+import { createShowGuard, realTimers, ShowGuard } from './modalHandoff';
 
 export interface Settings {
   lockEnabled: boolean;
@@ -43,7 +45,12 @@ interface AppState {
   isPro: boolean;
   setIsPro: (v: boolean) => void;
   refreshPro: () => Promise<void>;
+  /** The upgrade screen is open, as far as the app is concerned (onboarding, purchase flow). */
   paywallVisible: boolean;
+  /** The upgrade screen Modal's own visible prop. Briefly false while a missed presentation is retried. */
+  paywallModalVisible: boolean;
+  /** The upgrade screen Modal's onShow. */
+  paywallShown: () => void;
   paywallContext: PaywallContext;
   showPaywall: () => void;
   showPaywallFor: (context: PaywallContext) => void;
@@ -59,7 +66,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [isPro, setIsPro] = useState(false);
   const [paywallVisible, setPaywallVisible] = useState(false);
+  const [paywallModalVisible, setPaywallModalVisible] = useState(false);
   const [paywallContext, setPaywallContext] = useState<PaywallContext>('default');
+  // If iOS refuses or misses the presentation (onShow never comes), the guard resets the
+  // Modal and tries once more, then gives up as closed: the upgrade screen is never stuck as shown.
+  const paywallGuard = useRef<ShowGuard | null>(null);
+  if (!paywallGuard.current) {
+    paywallGuard.current = createShowGuard(realTimers, setPaywallModalVisible, () => setPaywallVisible(false));
+  }
   const [ready, setReady] = useState(false);
   const [dataVersion, setDataVersion] = useState(0);
 
@@ -131,21 +145,28 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setIsPro,
       refreshPro,
       paywallVisible,
+      paywallModalVisible,
+      paywallShown: () => paywallGuard.current?.shown(),
       paywallContext,
       showPaywall: () => {
         setPaywallContext('default');
         setPaywallVisible(true);
+        paywallGuard.current?.open();
       },
       showPaywallFor: (context: PaywallContext) => {
         setPaywallContext(context);
         setPaywallVisible(true);
+        paywallGuard.current?.open();
       },
-      hidePaywall: () => setPaywallVisible(false),
+      hidePaywall: () => {
+        setPaywallVisible(false);
+        paywallGuard.current?.close();
+      },
       ready,
       dataVersion,
       bumpData: () => setDataVersion((v) => v + 1),
     }),
-    [settings, updateSettings, isPro, refreshPro, paywallVisible, paywallContext, ready, dataVersion]
+    [settings, updateSettings, isPro, refreshPro, paywallVisible, paywallModalVisible, paywallContext, ready, dataVersion]
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
