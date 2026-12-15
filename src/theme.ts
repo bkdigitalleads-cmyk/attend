@@ -9,6 +9,8 @@ export interface Theme {
   textFaint: string;
   accent: string;
   accentSoft: string;
+  /** Text and icons on an accent fill (the main button). At least 4.5:1 in both themes; tests/theme.test.mjs checks it. */
+  onAccent: string;
   highlight: string;
   danger: string;
   border: string;
@@ -30,6 +32,7 @@ export const lightTheme: Theme = {
   textFaint: '#8B94AB',
   accent: '#1F3A93',
   accentSoft: '#DCE3F7',
+  onAccent: '#FFFFFF',
   highlight: '#E8A317',
   danger: '#C0392B',
   border: '#D9DEEA',
@@ -48,6 +51,8 @@ export const darkTheme: Theme = {
   textFaint: '#77809B',
   accent: '#F2B544',
   accentSoft: '#33301F',
+  // Dark ink on amber, as on the Get Pro pill and the BEST VALUE tag: 9.3:1. White was 1.8:1.
+  onAccent: '#141B2E',
   highlight: '#F2B544',
   danger: '#F06A5E',
   border: '#2A3350',

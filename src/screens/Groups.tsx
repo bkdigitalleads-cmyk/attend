@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  Alert,
+  Animated,
   FlatList,
   KeyboardAvoidingView,
   Modal,
@@ -16,6 +16,8 @@ import { Card, PillButton } from '../components';
 import { useApp, FREE_GROUP_LIMIT } from '../state';
 import { getGroups, insertGroup, Group, prettyDate } from '../db';
 import { LockOverlay } from '../LockGate';
+import { requiredHint } from '../hints';
+import { HintLine, useHint, useShake } from '../feedback';
 
 export default function GroupsScreen({ onOpenGroup }: { onOpenGroup: (id: number) => void }) {
   const theme = useTheme();
@@ -24,6 +26,9 @@ export default function GroupsScreen({ onOpenGroup }: { onOpenGroup: (id: number
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState('');
   const [detail, setDetail] = useState('');
+  const nameHint = useHint();
+  const nameShake = useShake();
+  const nameMissing = requiredHint(name, 'groupName');
 
   const load = useCallback(async () => setGroups(await getGroups()), []);
   useEffect(() => {
@@ -41,8 +46,9 @@ export default function GroupsScreen({ onOpenGroup }: { onOpenGroup: (id: number
   };
 
   const save = async () => {
-    if (!name.trim()) {
-      Alert.alert('Name the group', 'Something like "Period 3 Biology" or "U12 Girls".');
+    if (nameMissing) {
+      nameHint.show(nameMissing);
+      nameShake.shake();
       return;
     }
     const id = await insertGroup(name, detail);
@@ -135,20 +141,28 @@ export default function GroupsScreen({ onOpenGroup }: { onOpenGroup: (id: number
               <Text style={[styles.sheetAction, { color: theme.textSecondary }]}>Cancel</Text>
             </Pressable>
             <Text style={[styles.sheetTitle, { color: theme.text }]}>New group</Text>
-            <Pressable onPress={save} hitSlop={10}>
-              <Text style={[styles.sheetAction, { color: theme.accent, fontWeight: fonts.weight.bold }]}>Save</Text>
+            <Pressable
+              onPress={save}
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: nameMissing != null }}
+            >
+              <Text style={[styles.sheetAction, styles.sheetSave, { color: theme.accent, opacity: nameMissing ? 0.4 : 1 }]}>Save</Text>
             </Pressable>
+            <HintLine hint={nameHint} theme={theme} style={styles.sheetHint} />
           </View>
           <Text style={[styles.label, { color: theme.textSecondary }]}>Group name</Text>
-          <TextInput
-            style={[styles.input, { color: theme.text, backgroundColor: theme.card, borderColor: theme.border }]}
-            value={name}
-            onChangeText={setName}
-            placeholder="Period 3 Biology"
-            placeholderTextColor={theme.textFaint}
-            autoFocus
-            returnKeyType="next"
-          />
+          <Animated.View style={nameShake.style}>
+            <TextInput
+              style={[styles.input, { color: theme.text, backgroundColor: theme.card, borderColor: theme.border }]}
+              value={name}
+              onChangeText={setName}
+              placeholder="Period 3 Biology"
+              placeholderTextColor={theme.textFaint}
+              autoFocus
+              returnKeyType="next"
+            />
+          </Animated.View>
           <Text style={[styles.label, { color: theme.textSecondary }]}>Detail (optional)</Text>
           <TextInput
             style={[styles.input, { color: theme.text, backgroundColor: theme.card, borderColor: theme.border }]}
@@ -204,6 +218,9 @@ const styles = StyleSheet.create({
   sheetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 },
   sheetTitle: { fontSize: 17, fontWeight: fonts.weight.bold },
   sheetAction: { fontSize: 16 },
+  sheetSave: { fontWeight: fonts.weight.bold },
+  // Hangs just under Save, in the header's bottom margin, so nothing below moves.
+  sheetHint: { position: 'absolute', right: 0, top: '100%', marginTop: 2 },
   label: { fontSize: 12, fontWeight: fonts.weight.semibold, marginBottom: 6, marginTop: 10 },
   input: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 11, fontSize: 17 },
   hint: { fontSize: 12, marginTop: 14 },

@@ -31,6 +31,12 @@ const SETTINGS_KEY = 'attend.settings.v1';
 export const FREE_GROUP_LIMIT = 1;
 export const FREE_SESSION_LIMIT = 5;
 
+/**
+ * Where the upgrade screen was opened from. Only the headline changes:
+ * from the report preview it reads "Hand in this report."
+ */
+export type PaywallContext = 'default' | 'reportPreview';
+
 interface AppState {
   settings: Settings;
   updateSettings: (patch: Partial<Settings>) => Promise<void>;
@@ -38,7 +44,9 @@ interface AppState {
   setIsPro: (v: boolean) => void;
   refreshPro: () => Promise<void>;
   paywallVisible: boolean;
+  paywallContext: PaywallContext;
   showPaywall: () => void;
+  showPaywallFor: (context: PaywallContext) => void;
   hidePaywall: () => void;
   ready: boolean;
   dataVersion: number;
@@ -51,6 +59,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [isPro, setIsPro] = useState(false);
   const [paywallVisible, setPaywallVisible] = useState(false);
+  const [paywallContext, setPaywallContext] = useState<PaywallContext>('default');
   const [ready, setReady] = useState(false);
   const [dataVersion, setDataVersion] = useState(0);
 
@@ -122,13 +131,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setIsPro,
       refreshPro,
       paywallVisible,
-      showPaywall: () => setPaywallVisible(true),
+      paywallContext,
+      showPaywall: () => {
+        setPaywallContext('default');
+        setPaywallVisible(true);
+      },
+      showPaywallFor: (context: PaywallContext) => {
+        setPaywallContext(context);
+        setPaywallVisible(true);
+      },
       hidePaywall: () => setPaywallVisible(false),
       ready,
       dataVersion,
       bumpData: () => setDataVersion((v) => v + 1),
     }),
-    [settings, updateSettings, isPro, refreshPro, paywallVisible, ready, dataVersion]
+    [settings, updateSettings, isPro, refreshPro, paywallVisible, paywallContext, ready, dataVersion]
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

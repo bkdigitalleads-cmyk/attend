@@ -35,6 +35,7 @@ Part of Brian's iOS app portfolio (nine apps, seller bkdigitalleads-cmyk). Expo 
 ## Testing
 
 - Type check: `npx tsc --noEmit`. Health check: `npx expo-doctor`.
+- Unit checks: `npm test` (Node's built-in runner, tests/; see tests/README.md).
 - Simulator (needs Xcode): `npx expo start --ios`. Purchases do not complete in the simulator; check paywall layout and flows only.
 - Real-device check: TestFlight build from the EAS workflow, on Brian's iPhone.
 

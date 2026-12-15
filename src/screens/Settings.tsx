@@ -9,6 +9,8 @@ import { deleteAllData } from '../db';
 import { restorePurchases, isBillingAvailable, getOffering } from '../purchases';
 import { getTrialEligibleIds, trialLabel } from '../trial';
 import { cancelTrialReminder } from '../reminder';
+import { HINTS } from '../hints';
+import { HintLine, useHint } from '../feedback';
 
 const TERMS_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 const PRIVACY_URL = 'https://bkdigitalleads-cmyk.github.io/attend/privacy.html';
@@ -19,6 +21,7 @@ export default function SettingsScreen() {
   const { settings, updateSettings, isPro, setIsPro, showPaywall, bumpData } = useApp();
   const [busy, setBusy] = useState(false);
   const [trial, setTrial] = useState<string | null>(null);
+  const restoreHint = useHint();
 
   // Mention the free trial only if this Apple ID can still get it.
   useEffect(() => {
@@ -146,10 +149,16 @@ export default function SettingsScreen() {
 
       <SectionTitle theme={theme}>Purchases & support</SectionTitle>
       <Card theme={theme}>
-        <Pressable onPress={onRestore} disabled={busy} style={styles.row}>
+        <Pressable
+          onPress={busy ? () => restoreHint.show(HINTS.restoreBusy) : onRestore}
+          style={styles.row}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: busy, busy }}
+        >
           {rowText('Restore purchases')}
           <Text style={{ color: theme.textFaint }}>›</Text>
         </Pressable>
+        <HintLine hint={restoreHint} theme={theme} style={styles.rowHint} />
         <Pressable onPress={() => Linking.openURL(TERMS_URL)} style={styles.row}>
           {rowText('Terms of Use (EULA)')}
           <Text style={{ color: theme.textFaint }}>›</Text>
@@ -189,6 +198,7 @@ const styles = StyleSheet.create({
   rowText: { fontSize: 16 },
   label: { fontSize: 12, fontWeight: fonts.weight.semibold, marginBottom: 4 },
   nameInput: { fontSize: 17, paddingVertical: 2 },
+  rowHint: { marginBottom: 6 },
   privacyNote: { fontSize: 13, lineHeight: 19, paddingVertical: 4 },
   version: { textAlign: 'center', marginTop: 28, fontSize: 12 },
 });

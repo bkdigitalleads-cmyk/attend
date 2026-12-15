@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as Sharing from 'expo-sharing';
 import { File, Paths } from 'expo-file-system';
@@ -6,16 +6,28 @@ import { useTheme, fonts, Theme } from '../theme';
 import { Card, PillButton, ProBadge, SectionTitle } from '../components';
 import { useApp } from '../state';
 import { exportCsv, getGroupReport, getGroups, Group, GroupReport } from '../db';
-import { generateAndSharePdf } from '../report';
+import { buildPreviewHtml, buildReportHtml, generateAndSharePdf } from '../report';
+import { csvTapAction, pdfTapAction } from '../gating';
+import { HINTS } from '../hints';
+import { HintLine, useHint } from '../feedback';
+import ReportPreview from './ReportPreview';
 import { maybeRequestReviewAfterExport } from '../reviews';
+
+/** How long the PDF button shows its check mark after a successful export. */
+const DONE_MS = 1000;
 
 export default function ReportScreen() {
   const theme = useTheme();
-  const { isPro, showPaywall, dataVersion } = useApp();
+  const { isPro, showPaywall, showPaywallFor, dataVersion, settings } = useApp();
   const [groups, setGroups] = useState<Group[]>([]);
   const [groupId, setGroupId] = useState<number | null>(null);
   const [rep, setRep] = useState<GroupReport | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<'pdf' | 'csv' | null>(null);
+  const [pdfDone, setPdfDone] = useState(false);
+  const [previewHtml, setPreviewHtml] = useState<string | null>(null);
+  const pdfHint = useHint();
+  const csvHint = useHint();
+  const doneTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const load = useCallback(async () => {
     const gs = await getGroups();
@@ -29,40 +41,79 @@ export default function ReportScreen() {
     load();
   }, [load, dataVersion]);
 
-  const requirePro = (fn: () => Promise<void>) => async () => {
-    if (!isPro) {
-      showPaywall();
-      return;
-    }
-    if (!rep || rep.sessions.length === 0) {
-      Alert.alert('Nothing to export yet', 'Take attendance at least once, then create the report.');
-      return;
-    }
+  useEffect(
+    () => () => {
+      if (doneTimer.current) clearTimeout(doneTimer.current);
+    },
+    []
+  );
+
+  const sessionCount = rep?.sessions.length ?? 0;
+
+  const nothingYet = () =>
+    Alert.alert('Nothing to export yet', 'Take attendance at least once, then create the report.');
+
+  const runExport = async (kind: 'pdf' | 'csv', fn: () => Promise<void>) => {
     try {
-      setBusy(true);
+      setPdfDone(false);
+      setBusy(kind);
       await fn();
+      if (kind === 'pdf') {
+        setPdfDone(true);
+        if (doneTimer.current) clearTimeout(doneTimer.current);
+        doneTimer.current = setTimeout(() => setPdfDone(false), DONE_MS);
+      }
       maybeRequestReviewAfterExport();
     } catch (e: any) {
       Alert.alert('Export failed', e?.message ?? 'Please try again.');
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   };
 
-  const onPdf = requirePro(async () => {
-    if (groupId) await generateAndSharePdf(groupId);
-  });
-
-  const onCsv = requirePro(async () => {
-    if (!groupId) return;
-    const csv = await exportCsv(groupId);
-    const file = new File(Paths.cache, 'attendance.csv');
-    if (file.exists) file.delete();
-    file.write(csv);
-    if (await Sharing.isAvailableAsync()) {
-      await Sharing.shareAsync(file.uri, { mimeType: 'text/csv', dialogTitle: 'Export attendance' });
+  const onPdf = () => {
+    switch (pdfTapAction(isPro, sessionCount)) {
+      case 'paywall':
+        return showPaywall();
+      case 'empty':
+        return nothingYet();
+      case 'preview':
+        // Free: their own report, watermarked and read-only. Built from what this screen already shows.
+        if (rep) setPreviewHtml(buildPreviewHtml(buildReportHtml(rep, settings)));
+        return;
+      case 'export':
+        return runExport('pdf', async () => {
+          if (groupId) await generateAndSharePdf(groupId);
+        });
     }
-  });
+  };
+
+  const onCsv = () => {
+    switch (csvTapAction(isPro, sessionCount)) {
+      case 'paywall':
+        return showPaywall();
+      case 'empty':
+      case 'preview':
+        return nothingYet();
+      case 'export':
+        return runExport('csv', async () => {
+          if (!groupId) return;
+          const csv = await exportCsv(groupId);
+          const file = new File(Paths.cache, 'attendance.csv');
+          if (file.exists) file.delete();
+          file.write(csv);
+          if (await Sharing.isAvailableAsync()) {
+            await Sharing.shareAsync(file.uri, { mimeType: 'text/csv', dialogTitle: 'Export attendance' });
+          }
+        });
+    }
+  };
+
+  // "Get this report as a PDF": the upgrade screen can't present over the preview sheet; close it first.
+  const onPreviewGetPdf = () => {
+    setPreviewHtml(null);
+    setTimeout(() => showPaywallFor('reportPreview'), 450);
+  };
 
   return (
     <ScrollView contentContainerStyle={styles.scroll}>
@@ -88,16 +139,62 @@ export default function ReportScreen() {
         </ScrollView>
       )}
 
+      {/* Stats, then Export, then By person: with a big group Create PDF stays on the first screen. */}
       {rep ? (
-        <>
-          <Card theme={theme} style={styles.statsCard}>
-            <View style={styles.statRow}>
-              <Stat label="Sessions" value={String(rep.sessions.length)} theme={theme} />
-              <Stat label="People" value={String(rep.totals.length)} theme={theme} />
-              <Stat label="Average" value={`${rep.avgPct}%`} theme={theme} />
-            </View>
-          </Card>
+        <Card theme={theme} style={styles.statsCard}>
+          <View style={styles.statRow}>
+            <Stat label="Sessions" value={String(rep.sessions.length)} theme={theme} />
+            <Stat label="People" value={String(rep.totals.length)} theme={theme} />
+            <Stat label="Average" value={`${rep.avgPct}%`} theme={theme} />
+          </View>
+        </Card>
+      ) : (
+        <Card theme={theme} style={{ marginTop: 16 }}>
+          <Text style={[styles.emptyRow, { color: theme.textSecondary }]}>Add a group and take attendance to see totals here.</Text>
+        </Card>
+      )}
 
+      <SectionTitle theme={theme}>Export</SectionTitle>
+      <Card theme={theme} style={styles.exportCard}>
+        <View style={styles.exportTitleRow}>
+          <Text style={[styles.exportTitle, { color: theme.text }]}>Attendance report PDF</Text>
+          {!isPro && <ProBadge theme={theme} />}
+        </View>
+        <Text style={[styles.exportBody, { color: theme.textSecondary }]}>
+          Summary per person plus the register grid (P / L / A / E by date), with a signature line. Print it or share it from your phone.
+        </Text>
+        <PillButton
+          theme={theme}
+          label={busy === 'pdf' ? 'Working…' : 'Create PDF'}
+          onPress={onPdf}
+          disabled={busy != null}
+          onDisabledPress={() => pdfHint.show(HINTS.exportBusy)}
+          busy={busy === 'pdf'}
+          done={pdfDone}
+        />
+        <HintLine hint={pdfHint} theme={theme} style={styles.hint} />
+      </Card>
+      <Card theme={theme} style={styles.exportCard}>
+        <View style={styles.exportTitleRow}>
+          <Text style={[styles.exportTitle, { color: theme.text }]}>CSV spreadsheet</Text>
+          {!isPro && <ProBadge theme={theme} />}
+        </View>
+        <Text style={[styles.exportBody, { color: theme.textSecondary }]}>
+          One row per person per session. Opens in Excel, Numbers, or Google Sheets.
+        </Text>
+        <PillButton
+          theme={theme}
+          label={busy === 'csv' ? 'Working…' : 'Export CSV'}
+          onPress={onCsv}
+          disabled={busy != null}
+          onDisabledPress={() => csvHint.show(HINTS.exportBusy)}
+          kind="ghost"
+        />
+        <HintLine hint={csvHint} theme={theme} style={styles.hint} />
+      </Card>
+
+      {rep && (
+        <>
           <SectionTitle theme={theme}>By person</SectionTitle>
           <Card theme={theme} style={{ paddingVertical: 4 }}>
             {rep.totals.length === 0 ? (
@@ -120,33 +217,8 @@ export default function ReportScreen() {
             )}
           </Card>
         </>
-      ) : (
-        <Card theme={theme} style={{ marginTop: 16 }}>
-          <Text style={[styles.emptyRow, { color: theme.textSecondary }]}>Add a group and take attendance to see totals here.</Text>
-        </Card>
       )}
-
-      <SectionTitle theme={theme}>Export</SectionTitle>
-      <Card theme={theme} style={styles.exportCard}>
-        <View style={styles.exportTitleRow}>
-          <Text style={[styles.exportTitle, { color: theme.text }]}>Attendance report PDF</Text>
-          {!isPro && <ProBadge theme={theme} />}
-        </View>
-        <Text style={[styles.exportBody, { color: theme.textSecondary }]}>
-          Summary per person plus the register grid (P / L / A / E by date), with a signature line. Print it or share it from your phone.
-        </Text>
-        <PillButton theme={theme} label={busy ? 'Working…' : 'Create PDF'} onPress={onPdf} disabled={busy} />
-      </Card>
-      <Card theme={theme} style={styles.exportCard}>
-        <View style={styles.exportTitleRow}>
-          <Text style={[styles.exportTitle, { color: theme.text }]}>CSV spreadsheet</Text>
-          {!isPro && <ProBadge theme={theme} />}
-        </View>
-        <Text style={[styles.exportBody, { color: theme.textSecondary }]}>
-          One row per person per session. Opens in Excel, Numbers, or Google Sheets.
-        </Text>
-        <PillButton theme={theme} label={busy ? 'Working…' : 'Export CSV'} onPress={onCsv} disabled={busy} kind="ghost" />
-      </Card>
+      <ReportPreview html={previewHtml} onClose={() => setPreviewHtml(null)} onGetPdf={onPreviewGetPdf} />
     </ScrollView>
   );
 }
@@ -183,4 +255,5 @@ const styles = StyleSheet.create({
   exportTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   exportTitle: { fontSize: 16, fontWeight: fonts.weight.semibold },
   exportBody: { fontSize: 13, lineHeight: 18 },
+  hint: { textAlign: 'center', marginTop: -2 },
 });
