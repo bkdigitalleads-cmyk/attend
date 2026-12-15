@@ -2,7 +2,7 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
-- 2026-12-15: 1.0.9 build 11 (COMMIT), on branch claude/attend-1.0.9-build11 from main 113ec43 (PR, not merged, no EAS run). Build 10 is built and was not submitted; this replaces it for review.
+- 2026-12-15: 1.0.9 build 11 (3eac429), on branch claude/attend-1.0.9-build11 from main 113ec43 (PR, not merged, no EAS run). Build 10 is built and was not submitted; this replaces it for review.
   - Why: "Get this report as a PDF" closed the preview (a fullScreen iOS Modal) and opened the upgrade screen (another Modal) on a fixed 450 ms timer. If the preview had not finished sliding away by then, iOS refuses to present the upgrade screen. React Native 0.86 marks its modal as presented before asking UIKit (RCTModalHostViewComponentView.mm, ensurePresentedOnlyIfNeeded), and only sends onShow from UIKit's completion block, which never runs for a refused presentation. So nothing appears, paywallVisible stays true, and every later upgrade button does nothing until the app is restarted. The same pattern failed on Brian's phone in another app. The 5-session cap in GroupDetail used the same timer (AUDIT 1).
   - Fix, new src/modalHandoff.ts (pure, tested) and src/useAfterDismiss.ts:
     - Wait for the real close: the next step is queued, the modal is closed, and the step runs on that Modal's onDismiss, which iOS sends when the dismissal has finished. A 1 s fallback timer runs it if onDismiss never comes (Android, or a modal that was never on screen). It runs once, whichever comes first.
