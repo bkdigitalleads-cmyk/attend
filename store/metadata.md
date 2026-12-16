@@ -1,4 +1,4 @@
-# Attendance Tracker: Check In, App Store metadata (current for 1.0.9)
+# Attendance Tracker: Check In, App Store metadata (current for 1.0.10)
 
 ## Identity
 - **App name (28/30):** `Attendance Tracker: Check In`
@@ -79,7 +79,7 @@ PRIVATE BY DESIGN
 • Rosters never leave your iPhone. No account, no cloud, no tracking
 • Optional Face ID lock
 
-Free to start with one group and five sessions. Pro unlocks unlimited groups and sessions, the PDF report, CSV export, and Face ID lock. Pro is a Weekly subscription ($4.99/week after 3 days free), a Yearly subscription ($29.99/year after 7 days free), or a one-time Lifetime purchase ($59.99). Subscriptions renew automatically until cancelled in your Apple ID settings.
+Free to start with one group and five sessions. Pro unlocks unlimited groups and sessions, the PDF report, CSV export, and Face ID lock. Pro is a Weekly subscription ($4.99/week after 3 days free), a Yearly subscription ($29.99/year), or a one-time Lifetime purchase ($59.99). Subscriptions renew automatically until cancelled in your Apple ID settings.
 
 Terms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Privacy Policy: https://bkdigitalleads-cmyk.github.io/attend/privacy.html
@@ -87,7 +87,10 @@ Privacy Policy: https://bkdigitalleads-cmyk.github.io/attend/privacy.html
 ## Promotional text (<=170)
 Take roll in one tap: everyone starts present, tap only the exceptions. Export the attendance report as PDF or CSV. Offline, no account.
 
-## What's New (1.0.9) (draft)
+## What's New (1.0.10) (draft)
+Taking attendance is easier to find. Each group on the home screen now has its own Take attendance button, and the button also shows on the People tab once you have added someone. A roll call ends with a Save attendance button and then shows how many were present. The report lists each person's totals in plain words, Settings has a Rate this app link, and the icons are new.
+
+## What's New (1.0.9)
 Free users can now see a preview of their own attendance report before upgrading. Buttons that can't do anything yet now say what is missing.
 
 ## What's New (1.0.7)
@@ -100,7 +103,7 @@ Yearly is now the first plan on the upgrade screen, with small fixes.
 First release. Roster, one-tap roll call, per-person totals, PDF and CSV attendance report.
 
 ## Pricing (RevenueCat: entitlement `pro`, offering `default`)
-- `attend_pro_yearly`: auto-renewing, **$29.99/year**, 7 days free, $rc_annual (primary since 1.0.6: listed first, preselected, BEST VALUE tag)
+- `attend_pro_yearly`: auto-renewing, **$29.99/year**, no free trial (the 7-day trial was removed in App Store Connect in Dec 2026), $rc_annual (primary since 1.0.6: listed first, preselected, BEST VALUE tag)
 - `attend_pro_weekly`: auto-renewing, **$4.99/week**, 3 days free, $rc_weekly (primary until 1.0.5)
 - `attend_pro_lifetime`: non-consumable, **$59.99**, $rc_lifetime
 - ONE subscription group "Attend Pro" with group-level localization set immediately

@@ -13,6 +13,7 @@ import { HintLine, useHint } from '../feedback';
 import ReportPreview from './ReportPreview';
 import { useAfterDismiss } from '../useAfterDismiss';
 import { maybeRequestReviewAfterExport } from '../reviews';
+import { personCountsText } from '../rollFlow';
 
 /** How long the PDF button shows its check mark after a successful export. */
 const DONE_MS = 1000;
@@ -205,12 +206,14 @@ export default function ReportScreen() {
             ) : (
               rep.totals.map((t, i) => (
                 <View key={t.person.id} style={[styles.personRow, i > 0 && { borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth }]}>
-                  <Text style={[styles.personName, { color: t.person.active ? theme.text : theme.textFaint }]} numberOfLines={1}>
-                    {t.person.name}
-                  </Text>
-                  <Text style={[styles.personCounts, { color: theme.textFaint }]}>
-                    <Text style={{ color: theme.success }}>{t.present}P</Text> {t.late}L {t.absent}A {t.excused}E
-                  </Text>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.personName, { color: t.person.active ? theme.text : theme.textFaint }]} numberOfLines={1}>
+                      {t.person.name}
+                    </Text>
+                    <Text style={[styles.personCounts, { color: theme.textSecondary }]} numberOfLines={1}>
+                      {personCountsText(t)}
+                    </Text>
+                  </View>
                   <View style={[styles.pctWrap, { backgroundColor: theme.cardAlt }]}>
                     <View style={[styles.pctBar, { width: `${t.pct}%`, backgroundColor: t.pct >= 90 ? theme.success : t.pct >= 75 ? theme.warn : theme.danger }]} />
                   </View>
@@ -253,8 +256,8 @@ const styles = StyleSheet.create({
   statValue: { fontSize: 24, fontWeight: fonts.weight.bold },
   statLabel: { fontSize: 12, marginTop: 2 },
   personRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, gap: 8 },
-  personName: { flex: 1, fontSize: 15, fontWeight: fonts.weight.medium },
-  personCounts: { fontSize: 11, width: 92 },
+  personName: { fontSize: 15, fontWeight: fonts.weight.medium },
+  personCounts: { fontSize: 12, marginTop: 2 },
   pctWrap: { width: 54, height: 6, borderRadius: 3, overflow: 'hidden' },
   pctBar: { height: '100%', borderRadius: 3 },
   pct: { width: 42, textAlign: 'right', fontSize: 14, fontWeight: fonts.weight.bold },

@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTheme, fonts } from '../theme';
+import { Icon } from '../icons';
 
 /**
  * First launch, in this order:
@@ -31,7 +32,9 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
   return (
     <View style={[styles.container, { backgroundColor: theme.bg }]}>
       <View style={styles.wrap}>
-        <Text style={styles.icon}>👋</Text>
+        <View style={[styles.icon, { backgroundColor: theme.accentSoft }]}>
+          <Icon name="message-circle" size={28} color={theme.accent} />
+        </View>
         <Text style={[styles.title, { color: theme.text }]}>One quick question</Text>
         <Text style={[styles.body, { color: theme.textSecondary }]}>
           Where did you hear about Attendance Tracker? One tap; it helps us make the app better.
@@ -61,7 +64,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   wrap: { flex: 1, justifyContent: 'center', paddingHorizontal: 28 },
-  icon: { fontSize: 44, marginBottom: 12 },
+  icon: { width: 56, height: 56, borderRadius: 16, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
   title: { fontSize: 28, fontWeight: fonts.weight.bold, letterSpacing: -0.5 },
   body: { fontSize: 16, lineHeight: 23, marginTop: 8 },
   list: { marginTop: 24, gap: 10 },

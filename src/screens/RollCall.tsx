@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert,
   FlatList,
@@ -10,12 +10,18 @@ import {
   View,
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, fonts, Theme } from '../theme';
 import { useApp } from '../state';
 import { LockOverlay } from '../LockGate';
 import { nextDayHint } from '../hints';
 import { HintLine, useHint } from '../feedback';
+import { PillButton } from '../components';
+import { Icon } from '../icons';
+import { ROLL_TIP, shouldShowRollTip, type StatusCounts } from '../rollFlow';
 import {
+  countSessions,
   deleteSession,
   getMarks,
   getPeople,
@@ -48,25 +54,36 @@ function statusColor(theme: Theme, s: Status): string {
   }
 }
 
+/** Set by the first "Save attendance" on this install: the first-run tip stops showing. */
+const ROLL_TIP_DONE_KEY = 'attend.rollTipDone.v1';
+
+/** How the roll call was left. Every tap is already saved, so "back" keeps the marks too. */
+export type RollCallOutcome = { kind: 'saved'; counts: StatusCounts } | { kind: 'back' } | { kind: 'deleted' };
+
 /**
  * The roll-call screen: everyone starts Present when the session is created,
- * so taking attendance is one tap per exception. Tapping a chip saves at once.
+ * so taking attendance is one tap per exception. Tapping a chip saves at once;
+ * "Save attendance" confirms and returns to the group with the totals.
  */
 export default function RollCall({
   sessionId,
   onClose,
 }: {
   sessionId: number | null;
-  onClose: () => void;
+  onClose: (outcome: RollCallOutcome) => void;
 }) {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const { bumpData } = useApp();
   const [session, setSession] = useState<Session | null>(null);
   const [people, setPeople] = useState<Person[]>([]);
   const [marks, setMarks] = useState<Record<number, Mark>>({});
   const [editingTitle, setEditingTitle] = useState(false);
   const [title, setTitle] = useState('');
+  const [showTip, setShowTip] = useState(false);
   const dateHint = useHint();
+  // Mark writes run one after another; Save waits for the last one before the group screen reloads.
+  const writes = useRef<Promise<unknown>>(Promise.resolve());
 
   const load = useCallback(async () => {
     if (!sessionId) return;
@@ -83,11 +100,26 @@ export default function RollCall({
     load();
   }, [load]);
 
+  useEffect(() => {
+    if (sessionId == null) return;
+    let live = true;
+    (async () => {
+      const done = (await AsyncStorage.getItem(ROLL_TIP_DONE_KEY)) === '1';
+      const show = shouldShowRollTip(done, done ? 0 : await countSessions());
+      if (live) setShowTip(show);
+    })().catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [sessionId]);
+
   const tap = async (personId: number, status: Status) => {
     if (!session) return;
     Haptics.selectionAsync().catch(() => {});
     setMarks((m) => ({ ...m, [personId]: { sessionId: session.id, personId, status, note: '' } }));
-    await setMark(session.id, personId, status);
+    const write = writes.current.then(() => setMark(session.id, personId, status));
+    writes.current = write.catch(() => {});
+    await write;
     bumpData();
   };
 
@@ -119,9 +151,25 @@ export default function RollCall({
     bumpData();
   };
 
+  const back = () => onClose({ kind: 'back' });
+
+  const save = async () => {
+    if (!session) return back();
+    if (editingTitle) await saveTitle();
+    await writes.current;
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    setShowTip(false);
+    AsyncStorage.setItem(ROLL_TIP_DONE_KEY, '1').catch(() => {});
+    bumpData();
+    onClose({
+      kind: 'saved',
+      counts: { present: counts.present, late: counts.late, absent: counts.absent, excused: counts.excused },
+    });
+  };
+
   const remove = () => {
     if (!session) return;
-    Alert.alert('Delete this session?', 'All marks for this date are removed. This cannot be undone.', [
+    Alert.alert('Delete this day?', 'All marks for this date are removed. This cannot be undone.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -129,7 +177,7 @@ export default function RollCall({
         onPress: async () => {
           await deleteSession(session.id);
           bumpData();
-          onClose();
+          onClose({ kind: 'deleted' });
         },
       },
     ]);
@@ -180,12 +228,22 @@ export default function RollCall({
   };
 
   return (
-    <Modal visible={sessionId != null} animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose}>
+    <Modal visible={sessionId != null} animationType="slide" presentationStyle="fullScreen" onRequestClose={back}>
       <View style={[styles.container, { backgroundColor: theme.bg }]}>
         <View style={[styles.header, { borderBottomColor: theme.border, backgroundColor: theme.card }]}>
-          <Pressable onPress={onClose} hitSlop={10}>
-            <Text style={[styles.headerAction, { color: theme.accent }]}>Done</Text>
-          </Pressable>
+          <View style={styles.headerSide}>
+            <Pressable
+              onPress={back}
+              hitSlop={10}
+              style={styles.backBtn}
+              accessibilityRole="button"
+              accessibilityLabel="Back"
+              accessibilityHint="Your marks are kept"
+            >
+              <Icon name="chevron-left" size={24} color={theme.accent} />
+              <Text style={[styles.headerAction, { color: theme.accent }]}>Back</Text>
+            </Pressable>
+          </View>
           <View style={styles.dateRow}>
             <Pressable onPress={() => moveDate(-1)} hitSlop={10}>
               <Text style={[styles.arrow, { color: theme.accent }]}>‹</Text>
@@ -201,9 +259,8 @@ export default function RollCall({
               <Text style={[styles.arrow, { color: session && session.date < todayIso() ? theme.accent : theme.border }]}>›</Text>
             </Pressable>
           </View>
-          <Pressable onPress={remove} hitSlop={10}>
-            <Text style={[styles.headerAction, { color: theme.danger }]}>Delete</Text>
-          </Pressable>
+          {/* Same width as the left side, so the date stays centered. */}
+          <View style={styles.headerSide} />
           {dateHint.text && (
             <View style={styles.dateHintWrap} pointerEvents="none">
               <View style={[styles.dateHint, { backgroundColor: theme.card, borderColor: theme.border }]}>
@@ -219,7 +276,7 @@ export default function RollCall({
               style={[styles.titleInput, { color: theme.text, borderColor: theme.border, backgroundColor: theme.card }]}
               value={title}
               onChangeText={setTitle}
-              placeholder="Session name (optional)"
+              placeholder="Add a note for this day (optional)"
               placeholderTextColor={theme.textFaint}
               autoFocus
               onBlur={saveTitle}
@@ -229,7 +286,7 @@ export default function RollCall({
           ) : (
             <Pressable onPress={() => setEditingTitle(true)} hitSlop={6}>
               <Text style={[styles.titleText, { color: session?.title ? theme.text : theme.textFaint }]}>
-                {session?.title || 'Add a session name'}
+                {session?.title || 'Add a note for this day (optional)'}
               </Text>
             </Pressable>
           )}
@@ -246,18 +303,34 @@ export default function RollCall({
             <Text style={[styles.allBtnText, { color: theme.accent }]}>All present</Text>
           </Pressable>
         </View>
+        {showTip && <Text style={[styles.tip, { color: theme.textSecondary }]}>{ROLL_TIP}</Text>}
 
         <FlatList
           data={people}
           keyExtractor={(p) => String(p.id)}
           renderItem={renderPerson}
-          contentContainerStyle={{ paddingBottom: 40 }}
+          contentContainerStyle={{ paddingBottom: 16 }}
           ListEmptyComponent={
             <Text style={[styles.empty, { color: theme.textSecondary }]}>
-              No people in this group yet. Close this and add the roster under People.
+              No people in this group yet. Go back and add the roster under People.
             </Text>
           }
+          ListFooterComponent={
+            session ? (
+              <Pressable onPress={remove} hitSlop={6} style={styles.deleteLink} accessibilityRole="button">
+                <Text style={[styles.deleteText, { color: theme.danger }]}>Delete this day</Text>
+              </Pressable>
+            ) : null
+          }
         />
+        <View
+          style={[
+            styles.saveBar,
+            { backgroundColor: theme.card, borderTopColor: theme.border, paddingBottom: Math.max(insets.bottom, 12) + 4 },
+          ]}
+        >
+          <PillButton theme={theme} label="Save attendance" onPress={save} />
+        </View>
         <LockOverlay />
       </View>
     </Modal>
@@ -277,6 +350,8 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   headerAction: { fontSize: 16, fontWeight: fonts.weight.semibold },
+  headerSide: { width: 84 },
+  backBtn: { flexDirection: 'row', alignItems: 'center', marginLeft: -6 },
   dateRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   // Floats just under the date, over the list, so the rows don't jump while someone is tapping.
   dateHintWrap: { position: 'absolute', top: '100%', left: 0, right: 0, alignItems: 'center', marginTop: 6 },
@@ -295,6 +370,7 @@ const styles = StyleSheet.create({
   summaryItem: { alignItems: 'center' },
   summaryNum: { fontSize: 18, fontWeight: fonts.weight.bold },
   summaryLabel: { fontSize: 10 },
+  tip: { fontSize: 13, lineHeight: 18, paddingHorizontal: 20, paddingBottom: 10, marginTop: -2 },
   allBtn: { marginLeft: 'auto', borderWidth: 1, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6 },
   allBtnText: { fontSize: 13, fontWeight: fonts.weight.semibold },
   row: {
@@ -310,4 +386,7 @@ const styles = StyleSheet.create({
   chip: { width: 40, height: 40, borderRadius: 20, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   chipText: { fontSize: 15, fontWeight: fonts.weight.bold },
   empty: { padding: 32, textAlign: 'center', fontSize: 15, lineHeight: 22 },
+  deleteLink: { alignSelf: 'center', paddingVertical: 18, paddingHorizontal: 12 },
+  deleteText: { fontSize: 14 },
+  saveBar: { paddingHorizontal: 20, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
 });

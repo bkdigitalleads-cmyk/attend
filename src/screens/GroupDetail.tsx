@@ -1,5 +1,6 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  AccessibilityInfo,
   Alert,
   Animated,
   FlatList,
@@ -12,6 +13,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, fonts } from '../theme';
 import { Card, PillButton } from '../components';
 import { useApp, FREE_SESSION_LIMIT } from '../state';
@@ -35,17 +37,35 @@ import {
   updateGroup,
   updatePerson,
 } from '../db';
-import RollCall from './RollCall';
-import { maybeRequestReview } from '../reviews';
+import RollCall, { type RollCallOutcome } from './RollCall';
+import { maybeRequestReviewAfterRollCall } from '../reviews';
 import { LockOverlay } from '../LockGate';
 import { HINTS, requiredHint } from '../hints';
 import { HintLine, useHint, useShake } from '../feedback';
 import { useAfterDismiss } from '../useAfterDismiss';
+import { SHOW_TIMEOUT_MS } from '../modalHandoff';
+import { Icon } from '../icons';
+import { canTakeAttendance, savedMessage, takeAttendanceAction } from '../rollFlow';
 
 type Seg = 'sessions' | 'people';
 
-export default function GroupDetail({ groupId, onClose }: { groupId: number | null; onClose: () => void }) {
+/** Why the group was opened from the Groups home screen: straight into today's roll call, or to add people. */
+export type GroupIntent = 'take' | 'people' | null;
+
+/** How long the "Saved. 3 of 4 present." line stays up. */
+const SAVED_MS = 2800;
+
+export default function GroupDetail({
+  groupId,
+  intent = null,
+  onClose,
+}: {
+  groupId: number | null;
+  intent?: GroupIntent;
+  onClose: () => void;
+}) {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const { isPro, showPaywall, dataVersion, bumpData } = useApp();
   const [group, setGroup] = useState<Group | null>(null);
   const [seg, setSeg] = useState<Seg>('sessions');
@@ -75,6 +95,15 @@ export default function GroupDetail({ groupId, onClose }: { groupId: number | nu
   const personMissing = requiredHint(editName, 'personName');
   const groupMissing = requiredHint(gName, 'groupName');
   const afterClose = useAfterDismiss();
+  // Opened from a "Take attendance" button on the Groups home screen: start the roll call once
+  // this sheet is fully on screen (iOS refuses to present a modal over one still sliding in)
+  // and this group's roster has loaded.
+  const pendingTake = useRef(false);
+  const [presented, setPresented] = useState(false);
+  const [loadedId, setLoadedId] = useState<number | null>(null);
+  const [saved, setSaved] = useState<string | null>(null);
+  const savedOpacity = useRef(new Animated.Value(0)).current;
+  const savedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const load = useCallback(async () => {
     if (!groupId) return;
@@ -82,6 +111,7 @@ export default function GroupDetail({ groupId, onClose }: { groupId: number | nu
     setGroup(g);
     setSessions(await getSessions(groupId));
     setPeople(await getPeople(groupId, true));
+    setLoadedId(groupId);
   }, [groupId]);
 
   useEffect(() => {
@@ -93,28 +123,89 @@ export default function GroupDetail({ groupId, onClose }: { groupId: number | nu
     if (group && group.peopleCount === 0 && group.sessionCount === 0) setSeg('people');
   }, [group?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => {
+    if (groupId == null) {
+      pendingTake.current = false;
+      setPresented(false);
+      setLoadedId(null);
+      return;
+    }
+    if (intent === 'people') setSeg('people');
+    pendingTake.current = intent === 'take';
+    // onShow normally comes in about half a second; never wait on it for ever.
+    const t = setTimeout(() => setPresented(true), SHOW_TIMEOUT_MS);
+    return () => clearTimeout(t);
+  }, [groupId, intent]);
+
+  useEffect(
+    () => () => {
+      if (savedTimer.current) clearTimeout(savedTimer.current);
+    },
+    []
+  );
+
   const takeAttendance = async () => {
     if (!groupId) return;
-    if (people.filter((p) => p.active).length === 0) {
-      setSeg('people');
-      Alert.alert('Add the roster first', 'Add at least one person, then take attendance.');
-      return;
-    }
     const existing = sessions.find((s) => s.date === todayIso());
-    if (existing) {
-      setRollId(existing.id);
-      return;
+    const action = takeAttendanceAction({
+      activePeople: people.filter((p) => p.active).length,
+      hasToday: existing != null,
+      isPro,
+      totalSessions: existing ? 0 : await countSessions(),
+      freeLimit: FREE_SESSION_LIMIT,
+    });
+    switch (action) {
+      case 'addPeople':
+        setSeg('people');
+        return;
+      case 'openToday':
+        if (existing) setRollId(existing.id);
+        return;
+      case 'paywall':
+        // The paywall can't present over this fullScreen sheet, nor while it slides away:
+        // close it, and open the paywall on its onDismiss (fallback timer if that never comes).
+        afterClose.queue(showPaywall);
+        onClose();
+        return;
+      case 'create': {
+        const id = await insertSession(groupId, todayIso());
+        bumpData();
+        setRollId(id);
+        return;
+      }
     }
-    if (!isPro && (await countSessions()) >= FREE_SESSION_LIMIT) {
-      // The paywall can't present over this fullScreen sheet, nor while it slides away:
-      // close it, and open the paywall on its onDismiss (fallback timer if that never comes).
-      afterClose.queue(showPaywall);
-      onClose();
-      return;
+  };
+
+  useEffect(() => {
+    if (!presented || !pendingTake.current || loadedId == null || loadedId !== groupId) return;
+    pendingTake.current = false;
+    takeAttendance();
+  }, [presented, loadedId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const markPresented = () => setPresented(true);
+
+  const showSaved = (text: string) => {
+    if (savedTimer.current) clearTimeout(savedTimer.current);
+    setSaved(text);
+    AccessibilityInfo.announceForAccessibility(text);
+    Animated.timing(savedOpacity, { toValue: 1, duration: 180, useNativeDriver: true }).start();
+    savedTimer.current = setTimeout(() => {
+      Animated.timing(savedOpacity, { toValue: 0, duration: 250, useNativeDriver: true }).start(({ finished }) => {
+        if (finished) setSaved(null);
+      });
+    }, SAVED_MS);
+  };
+
+  const rollClosed = (outcome: RollCallOutcome) => {
+    setRollId(null);
+    if (outcome.kind === 'saved') {
+      setSeg('sessions');
+      showSaved(savedMessage(outcome.counts));
     }
-    const id = await insertSession(groupId, todayIso());
-    bumpData();
-    setRollId(id);
+    // Rating asks after the 1st, 10th and 25th roll call (each once ever; see reviews.ts).
+    countSessions()
+      .then((n) => maybeRequestReviewAfterRollCall(n))
+      .catch(() => {});
   };
 
   const addPerson = async () => {
@@ -222,6 +313,7 @@ export default function GroupDetail({ groupId, onClose }: { groupId: number | nu
 
   const activePeople = people.filter((p) => p.active);
   const inactivePeople = people.filter((p) => !p.active);
+  const showTake = canTakeAttendance(activePeople.length);
 
   const renderSession = ({ item }: { item: Session }) => {
     const total = activePeople.length;
@@ -264,12 +356,14 @@ export default function GroupDetail({ groupId, onClose }: { groupId: number | nu
       animationType="slide"
       presentationStyle="fullScreen"
       onRequestClose={onClose}
+      onShow={markPresented}
       onDismiss={afterClose.dismissed}
     >
       <View style={[styles.container, { backgroundColor: theme.bg }]}>
         <View style={[styles.header, { backgroundColor: theme.card, borderBottomColor: theme.border }]}>
-          <Pressable onPress={onClose} hitSlop={10}>
-            <Text style={[styles.headerAction, { color: theme.accent }]}>‹ Groups</Text>
+          <Pressable onPress={onClose} hitSlop={10} style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Groups">
+            <Icon name="chevron-left" size={24} color={theme.accent} />
+            <Text style={[styles.headerAction, { color: theme.accent }]}>Groups</Text>
           </Pressable>
           <Pressable onPress={openEditGroup} hitSlop={10}>
             <Text style={[styles.headerAction, { color: theme.accent }]}>Edit</Text>
@@ -294,7 +388,7 @@ export default function GroupDetail({ groupId, onClose }: { groupId: number | nu
               style={[styles.segBtn, seg === s && { backgroundColor: theme.card }]}
             >
               <Text style={[styles.segText, { color: seg === s ? theme.text : theme.textSecondary }]}>
-                {s === 'sessions' ? `Sessions (${sessions.length})` : `People (${activePeople.length})`}
+                {s === 'sessions' ? 'Attendance' : `People (${activePeople.length})`}
               </Text>
             </Pressable>
           ))}
@@ -307,14 +401,25 @@ export default function GroupDetail({ groupId, onClose }: { groupId: number | nu
             renderItem={renderSession}
             contentContainerStyle={styles.list}
             ListHeaderComponent={
-              <View style={{ marginBottom: 14 }}>
-                <PillButton theme={theme} label="Take attendance today" onPress={takeAttendance} />
-              </View>
+              showTake ? (
+                <View style={{ marginBottom: 14 }}>
+                  <PillButton theme={theme} label="Take attendance today" onPress={takeAttendance} />
+                </View>
+              ) : (
+                <View style={styles.noPeople}>
+                  <Text style={[styles.empty, { color: theme.textSecondary, paddingBottom: 8 }]}>
+                    Add the people in this group first. Then you can take attendance here.
+                  </Text>
+                  <PillButton theme={theme} kind="ghost" label="Add people" onPress={() => setSeg('people')} />
+                </View>
+              )
             }
             ListEmptyComponent={
-              <Text style={[styles.empty, { color: theme.textSecondary }]}>
-                No sessions yet. Tap the button and everyone starts Present; mark only the exceptions.
-              </Text>
+              showTake ? (
+                <Text style={[styles.empty, { color: theme.textSecondary }]}>
+                  Nothing saved yet. Tap the button: everyone starts present, and you mark only the exceptions.
+                </Text>
+              ) : null
             }
           />
         ) : (
@@ -359,21 +464,32 @@ export default function GroupDetail({ groupId, onClose }: { groupId: number | nu
                 </Text>
               }
             />
+            {showTake && (
+              <View
+                style={[
+                  styles.bottomBar,
+                  { backgroundColor: theme.card, borderTopColor: theme.border, paddingBottom: Math.max(insets.bottom, 12) + 4 },
+                ]}
+              >
+                <PillButton theme={theme} label="Take attendance today" onPress={takeAttendance} />
+              </View>
+            )}
           </KeyboardAvoidingView>
         )}
 
-        <RollCall
-          sessionId={rollId}
-          onClose={() => {
-            setRollId(null);
-            // First finished roll call is the moment of value for the rating ask.
-            countSessions()
-              .then((n) => {
-                if (n >= 1) maybeRequestReview('rollcall');
-              })
-              .catch(() => {});
-          }}
-        />
+        {saved != null && (
+          <Animated.View
+            pointerEvents="none"
+            style={[styles.savedWrap, { bottom: Math.max(insets.bottom, 12) + 16, opacity: savedOpacity }]}
+          >
+            <View style={[styles.saved, { backgroundColor: theme.text }]}>
+              <Icon name="check-circle" size={18} color={theme.bg} />
+              <Text style={[styles.savedText, { color: theme.bg }]}>{saved}</Text>
+            </View>
+          </Animated.View>
+        )}
+
+        <RollCall sessionId={rollId} onClose={rollClosed} />
 
         {/* Paste roster */}
         <Modal visible={pasteOpen} animationType="slide" presentationStyle="formSheet" onRequestClose={() => setPasteOpen(false)}>
@@ -518,6 +634,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   headerAction: { fontSize: 16, fontWeight: fonts.weight.semibold },
+  backBtn: { flexDirection: 'row', alignItems: 'center', marginLeft: -6 },
   titleBlock: { paddingHorizontal: 20, paddingTop: 14 },
   title: { fontSize: 26, fontWeight: fonts.weight.bold, letterSpacing: -0.5 },
   detail: { fontSize: 14, marginTop: 2 },
@@ -531,6 +648,22 @@ const styles = StyleSheet.create({
   sessionCount: { fontSize: 18, fontWeight: fonts.weight.bold },
   sessionCountLabel: { fontSize: 11 },
   empty: { textAlign: 'center', fontSize: 15, lineHeight: 22, padding: 20 },
+  noPeople: { marginBottom: 14 },
+  bottomBar: { paddingHorizontal: 20, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
+  savedWrap: { position: 'absolute', left: 20, right: 20, alignItems: 'center' },
+  saved: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderRadius: 999,
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+    shadowColor: '#000',
+    shadowOpacity: 0.18,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+  },
+  savedText: { fontSize: 15, fontWeight: fonts.weight.semibold },
   addRow: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 12, paddingHorizontal: 12 },
   addInput: { flex: 1, fontSize: 16, paddingVertical: 12 },
   addBtn: { fontSize: 16, fontWeight: fonts.weight.bold, paddingLeft: 10 },

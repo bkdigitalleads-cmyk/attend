@@ -15,6 +15,8 @@ import { HintLine, useHint } from '../feedback';
 const TERMS_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 const PRIVACY_URL = 'https://bkdigitalleads-cmyk.github.io/attend/privacy.html';
 const SUPPORT_URL = 'https://bkdigitalleads-cmyk.github.io/attend/support.html';
+/** App Store "Write a Review" page for Attendance Tracker (app id 6815065594). */
+const WRITE_REVIEW_URL = 'https://apps.apple.com/app/id6815065594?action=write-review';
 
 export default function SettingsScreen() {
   const theme = useTheme();
@@ -119,7 +121,7 @@ export default function SettingsScreen() {
           style={[styles.nameInput, { color: theme.text }]}
           value={settings.orgName}
           onChangeText={(v) => updateSettings({ orgName: v })}
-          placeholder="Lincoln High School"
+          placeholder="e.g. Lincoln High School"
           placeholderTextColor={theme.textFaint}
         />
         <Text style={[styles.label, { color: theme.textSecondary, marginTop: 12 }]}>Your name (signature line)</Text>
@@ -127,7 +129,7 @@ export default function SettingsScreen() {
           style={[styles.nameInput, { color: theme.text }]}
           value={settings.leaderName}
           onChangeText={(v) => updateSettings({ leaderName: v })}
-          placeholder="Coach Rivera"
+          placeholder="e.g. Coach Rivera"
           placeholderTextColor={theme.textFaint}
         />
       </Card>
@@ -169,6 +171,14 @@ export default function SettingsScreen() {
         </Pressable>
         <Pressable onPress={() => Linking.openURL(SUPPORT_URL)} style={styles.row}>
           {rowText('Support')}
+          <Text style={{ color: theme.textFaint }}>›</Text>
+        </Pressable>
+        <Pressable
+          onPress={() => Linking.openURL(WRITE_REVIEW_URL).catch(() => {})}
+          style={styles.row}
+          accessibilityRole="link"
+        >
+          {rowText('Rate this app')}
           <Text style={{ color: theme.textFaint }}>›</Text>
         </Pressable>
       </Card>

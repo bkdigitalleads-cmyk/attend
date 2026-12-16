@@ -7,6 +7,7 @@ import { useApp } from '../state';
 import { getOffering } from '../purchases';
 import { getTrialEligibleIds, trialLabel } from '../trial';
 import { requestReminderPermission } from '../reminder';
+import { Icon, type IconName } from '../icons';
 
 /**
  * First launch, before the paywall:
@@ -16,19 +17,19 @@ import { requestReminderPermission } from '../reminder';
  * Then App.tsx opens the paywall. In Free mode (Lifetime launch offer at 0)
  * a and b are skipped and the paywall behaves as it always has.
  */
-const VALUE: { icon: string; title: string; body: string }[] = [
+const VALUE: { icon: IconName; title: string; body: string }[] = [
   {
-    icon: '✅',
+    icon: 'check-circle',
     title: 'Take attendance in seconds.',
     body: 'Everyone starts present; tap only who’s out.',
   },
   {
-    icon: '📄',
+    icon: 'file-text',
     title: 'Totals for every person, ready to hand in.',
     body: 'Export the register as a PDF or CSV for your school office, league, or club.',
   },
   {
-    icon: '🔒',
+    icon: 'lock',
     title: 'Works offline. No account.',
     body: 'Nothing leaves your phone.',
   },
@@ -98,15 +99,15 @@ export default function Welcome({ onDone }: { onDone: () => void }) {
     onDone();
   };
 
-  let icon: string;
+  let icon: IconName;
   let title: string;
   let body: string;
   if (step === 'trial') {
-    icon = '🎁';
+    icon = 'gift';
     title = 'Try Attendance Tracker Pro free';
     body = `${offer?.label ?? ''}, then ${offer?.then ?? ''}. Unlimited groups and sessions, the PDF and CSV report, and Face ID lock. Cancel anytime.`;
   } else if (step === 'remind') {
-    icon = '🔔';
+    icon = 'bell';
     title = 'We’ll remind you before your trial ends';
     body = 'We’ll remind you 1 day before your trial ends.';
   } else {
@@ -116,7 +117,9 @@ export default function Welcome({ onDone }: { onDone: () => void }) {
   return (
     <View style={[styles.container, { backgroundColor: theme.bg, paddingBottom: Math.max(insets.bottom, 20) }]}>
       <View style={styles.wrap}>
-        <Text style={styles.icon}>{icon}</Text>
+        <View style={[styles.icon, { backgroundColor: theme.accentSoft }]}>
+          <Icon name={icon} size={32} color={theme.accent} />
+        </View>
         <Text style={[styles.title, { color: theme.text }]}>{title}</Text>
         <Text style={[styles.body, { color: theme.textSecondary }]}>{body}</Text>
       </View>
@@ -144,7 +147,7 @@ export default function Welcome({ onDone }: { onDone: () => void }) {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   wrap: { flex: 1, justifyContent: 'center', paddingHorizontal: 28 },
-  icon: { fontSize: 52, marginBottom: 16 },
+  icon: { width: 64, height: 64, borderRadius: 18, alignItems: 'center', justifyContent: 'center', marginBottom: 20 },
   title: { fontSize: 30, fontWeight: fonts.weight.bold, letterSpacing: -0.5 },
   body: { fontSize: 17, lineHeight: 24, marginTop: 10 },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginBottom: 20 },
