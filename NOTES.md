@@ -2,7 +2,7 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
-- 2026-12-16: 1.0.10 build 12 (this commit), roll call chip contrast, same branch and PR (not merged, no EAS run). Version and build number unchanged. Before this, main (4e33fcd, the website PR) was merged into the branch: the website files are identical to main, and NOTES.md keeps every entry, newest first.
+- 2026-12-16: 1.0.10 build 12 (0d6ca86), roll call chip contrast, same branch and PR (not merged, no EAS run). Version and build number unchanged. Before this, main (4e33fcd, the website PR) was merged into the branch: the website files are identical to main, and NOTES.md keeps every entry, newest first.
   - Selected roll call chips (new src/chipColors.ts; src/screens/RollCall.tsx uses it). The rule: the letter is white when white is at least 4.5:1 on the chip; otherwise it uses the main button's dark ink (#141B2E). This replaces the Late-only fix in 526d28d.
     - Dark: all four now use the dark ink. Present 8.4:1 (white was 2.1), Absent 5.7 (3.0), Late 9.3 (1.8), Excused 5.9 (2.9).
     - Light: Late uses the dark ink at 6.0:1 (white was 2.9). Absent stays white at 5.4 and Excused stays white at 4.6.
