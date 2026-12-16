@@ -2,7 +2,7 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
-- 2026-12-16: 1.0.10 build 12 (this commit), on branch claude/attend-1.0.10 from main 80ad7fe (PR, not merged, no EAS run). 1.0.9 build 11 is with Apple.
+- 2026-12-16: 1.0.10 build 12 (327afd7), on branch claude/attend-1.0.10 from main 80ad7fe (PR, not merged, no EAS run). 1.0.9 build 11 is with Apple.
   - Why: Brian tested build 11 as a new user and got stuck twice. After adding people he could not find how to take attendance (the button was only on the Sessions tab), and on the roll call Done sat top left like a cancel button. Goal: a new user reaches a first saved attendance without guessing, and the app stops looking template-made.
   - Group screen (src/screens/GroupDetail.tsx):
     - "Take attendance today" shows on both tabs as soon as the group has one active person. On People it is pinned under the list, above the home indicator. With nobody yet, the Attendance tab says to add people first and has an "Add people" button that switches tabs (the button used to show and then raise an alert).
