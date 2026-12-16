@@ -30,6 +30,21 @@ export function takeAttendanceAction(o: {
   return 'create';
 }
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/**
+ * The line under a group's name on the Groups home screen, e.g. "14 people · 12 days · last Nov 24".
+ * Days, not sessions, and no weekday or year, so it fits on one line on a 6.1 inch iPhone.
+ */
+export function groupRowMeta(people: number, days: number, lastIso: string | null): string {
+  const parts = [`${people} ${people === 1 ? 'person' : 'people'}`, `${days} ${days === 1 ? 'day' : 'days'}`];
+  if (lastIso) {
+    const [, m, d] = lastIso.split('-').map(Number);
+    if (m >= 1 && m <= 12 && d >= 1) parts.push(`last ${MONTHS[m - 1]} ${d}`);
+  }
+  return parts.join(' · ');
+}
+
 /** Label of the button on a Groups home row. */
 export function homeRowButtonLabel(activePeople: number): 'Take attendance' | 'Add people' {
   return activePeople > 0 ? 'Take attendance' : 'Add people';

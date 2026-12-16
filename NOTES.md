@@ -2,6 +2,18 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
+- 2026-12-16: 1.0.10 build 12 (this commit), review follow-ups on the same branch and PR (not merged, no EAS run). Version and build number unchanged: nothing has been built since 327afd7.
+  - Groups home row (src/screens/Groups.tsx, groupRowMeta in src/rollFlow.ts): the line under the name now reads "14 people · 12 days · last Nov 24", which used to be "14 people · 12 sessions · last Tue, Nov 24". It says days, not sessions, and has no weekday. On a 6.1 inch iPhone (390 pt) the line has 230 pt. The new line measures 197 pt, and the long case "128 people · 365 days · last Dec 31" measures 213 pt. The old line was 252 pt, so it was cut off. Measured in Chromium with Inter, which runs about as wide as SF Pro at 13 pt. "Sessions" stays on the upgrade screen, the Settings card and in the store text.
+  - Dark mode, white on amber (1.8:1) changed to the main button's dark ink (theme.onAccent, 9.3:1):
+    - the Late chip in roll call (src/screens/RollCall.tsx, chipInk). Light mode and the other chips are unchanged.
+    - the selected group chip on Report (src/screens/Report.tsx). It is filled with the accent, so it now uses onAccent, which is still white on navy in light mode.
+  - store/metadata.md, App Review notes: the first-launch trial and reminder screens appear only when the lead plan (Yearly) has a free trial the Apple ID can still get. Yearly has none now, so the paywall opens straight after the three intro screens. The general note now says only a plan with a trial states its trial length (today only Weekly). The behaviour of those screens is unchanged.
+  - Tests: npm test 52/52. tests/rollflow.test.mjs checks the row line, the long case and that "session" is gone from the home rows. tests/theme.test.mjs checks that Late's amber is the accent in dark mode, that the ink is at least 4.5:1 on it, that white was not, and the two code paths. The Report check fails with the old white.
+  - Renders in docs/design/first-run-1.0.10/ were redone from fresh before and after shots. Only 1-groups-home and 3-roll-call-dark changed. New: 9-amber-chips (Report with two groups and the roll call with a Late chip) and 1b-groups-home-6.1-inch (390 pt wide).
+  - Checked: npx tsc --noEmit clean. npx expo export -p ios bundles.
+  - Noticed, not changed:
+    - Other selected roll call chips in dark mode are also white on a light fill: Present 2.1:1 (#4FCB8A), Absent 3.0:1 (#F06A5E), Excused 2.9:1 (#8E97B0). The dark ink would give 8.4, 5.7 and 5.9.
+    - In light mode the Late chip is white on #D08A0B, 2.9:1. The dark ink would give 6.0.
 - 2026-12-16: 1.0.10 build 12 (327afd7), on branch claude/attend-1.0.10 from main 80ad7fe (PR, not merged, no EAS run). 1.0.9 build 11 is with Apple.
   - Why: Brian tested build 11 as a new user and got stuck twice. After adding people he could not find how to take attendance (the button was only on the Sessions tab), and on the roll call Done sat top left like a cancel button. Goal: a new user reaches a first saved attendance without guessing, and the app stops looking template-made.
   - Group screen (src/screens/GroupDetail.tsx):

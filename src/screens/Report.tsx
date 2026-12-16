@@ -136,7 +136,7 @@ export default function ReportScreen() {
                 onPress={() => setGroupId(g.id)}
                 style={[styles.pickChip, { backgroundColor: active ? theme.accent : theme.card, borderColor: active ? theme.accent : theme.border }]}
               >
-                <Text style={[styles.pickText, { color: active ? '#fff' : theme.text }]}>{g.name}</Text>
+                <Text style={[styles.pickText, { color: active ? theme.onAccent : theme.text }]}>{g.name}</Text>
               </Pressable>
             );
           })}

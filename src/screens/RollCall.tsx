@@ -54,6 +54,14 @@ function statusColor(theme: Theme, s: Status): string {
   }
 }
 
+/**
+ * Text on a selected chip. In dark mode Late is filled with the amber accent, so it takes the
+ * main button's dark ink (theme.onAccent, 9.3:1); white there was 1.8:1. The others stay white.
+ */
+function chipInk(theme: Theme, s: Status): string {
+  return theme.isDark && s === 'late' ? theme.onAccent : '#fff';
+}
+
 /** Set by the first "Save attendance" on this install: the first-run tip stops showing. */
 const ROLL_TIP_DONE_KEY = 'attend.rollTipDone.v1';
 
@@ -216,7 +224,7 @@ export default function RollCall({
                   },
                 ]}
               >
-                <Text style={[styles.chipText, { color: active ? '#fff' : theme.textSecondary }]}>
+                <Text style={[styles.chipText, { color: active ? chipInk(theme, s) : theme.textSecondary }]}>
                   {STATUS_SHORT[s]}
                 </Text>
               </Pressable>

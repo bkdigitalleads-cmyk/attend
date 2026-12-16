@@ -14,12 +14,12 @@ import {
 import { useTheme, fonts } from '../theme';
 import { Card, PillButton } from '../components';
 import { useApp, FREE_GROUP_LIMIT, FREE_SESSION_LIMIT } from '../state';
-import { getGroups, insertGroup, Group, prettyDate, todayIso } from '../db';
+import { getGroups, insertGroup, Group, todayIso } from '../db';
 import { LockOverlay } from '../LockGate';
 import { requiredHint } from '../hints';
 import { HintLine, useHint, useShake } from '../feedback';
 import { Icon } from '../icons';
-import { homeRowButtonLabel, takeAttendanceAction } from '../rollFlow';
+import { groupRowMeta, homeRowButtonLabel, takeAttendanceAction } from '../rollFlow';
 import type { GroupIntent } from './GroupDetail';
 
 export default function GroupsScreen({ onOpenGroup }: { onOpenGroup: (id: number, intent?: GroupIntent) => void }) {
@@ -90,9 +90,7 @@ export default function GroupsScreen({ onOpenGroup }: { onOpenGroup: (id: number
               {item.name}
             </Text>
             <Text style={[styles.itemMeta, { color: theme.textFaint }]} numberOfLines={1}>
-              {item.peopleCount} {item.peopleCount === 1 ? 'person' : 'people'} · {item.sessionCount}{' '}
-              {item.sessionCount === 1 ? 'session' : 'sessions'}
-              {item.lastSessionDate ? ` · last ${prettyDate(item.lastSessionDate, false)}` : ''}
+              {groupRowMeta(item.peopleCount, item.sessionCount, item.lastSessionDate)}
             </Text>
           </View>
           <Icon name="chevron-right" size={20} color={theme.textFaint} />

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   canTakeAttendance,
+  groupRowMeta,
   homeRowButtonLabel,
   personCountsText,
   ROLL_TIP,
@@ -136,4 +137,16 @@ test('no emoji used as icons; one line icon set', () => {
     assert.ok(!code.includes('＋'), `${f} has a full-width plus`);
   }
   assert.ok(read('src/icons.tsx').includes("from '@expo/vector-icons/Feather'"));
+});
+
+test('Groups home row line: days, not sessions, short enough for one line', () => {
+  assert.equal(groupRowMeta(14, 12, '2026-11-24'), '14 people · 12 days · last Nov 24');
+  assert.equal(groupRowMeta(1, 1, '2026-09-08'), '1 person · 1 day · last Sep 8');
+  assert.equal(groupRowMeta(0, 0, null), '0 people · 0 days');
+  assert.equal(groupRowMeta(4, 0, null), '4 people · 0 days');
+  // Longest realistic line still within what fits beside the avatar and chevron on a 6.1 inch iPhone.
+  assert.ok(groupRowMeta(128, 365, '2026-12-31').length <= 36);
+  const h = read('src/screens/Groups.tsx');
+  assert.ok(h.includes('{groupRowMeta(item.peopleCount, item.sessionCount, item.lastSessionDate)}'));
+  assert.ok(!/'sessions?'/.test(h), 'no "session" on the home rows');
 });

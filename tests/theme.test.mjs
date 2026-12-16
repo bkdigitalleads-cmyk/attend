@@ -40,3 +40,19 @@ test('Continue and Get this report as a PDF are PillButtons, so they pick up the
   assert.match(paywall, /<PillButton\s+theme=\{theme\}\s+label=\{\s+purchasing/);
   assert.ok(read('src/screens/ReportPreview.tsx').includes('<PillButton theme={theme} label="Get this report as a PDF"'));
 });
+
+test('dark mode: the Late chip and the selected group chip use the dark ink on amber (1.0.10)', () => {
+  // The Late chip is filled with theme.warn, which in dark mode is the amber accent.
+  assert.equal(darkTheme.warn, darkTheme.accent);
+  const late = contrast(darkTheme.onAccent, darkTheme.warn);
+  assert.ok(late >= 4.5, `Late chip ink is ${late.toFixed(2)}:1`);
+  assert.ok(contrast('#FFFFFF', darkTheme.warn) < 4.5, 'white on amber is what this replaced');
+
+  const roll = read('src/screens/RollCall.tsx');
+  assert.match(roll, /function chipInk\(theme: Theme, s: Status\): string \{\s+return theme\.isDark && s === 'late' \? theme\.onAccent : '#fff';/);
+  assert.ok(roll.includes('color: active ? chipInk(theme, s) : theme.textSecondary'));
+
+  const report = read('src/screens/Report.tsx');
+  assert.ok(report.includes("color: active ? theme.onAccent : theme.text }]}>{g.name}"));
+  assert.ok(report.includes('backgroundColor: active ? theme.accent : theme.card'), 'the selected chip is filled with the accent');
+});
