@@ -2,6 +2,29 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
+- 2026-12-16: website only (4e3f8b6 and 9a1fdb9), on branch claude/attend-web from main 80ad7fe (PR, not merged). No app change and no version or build number change. None of these files is in the EAS workflow paths, so merging updates GitHub Pages and does not start a build.
+  - Why: ChatGPT already sends a good share of Attend's downloads, and the site was one page with no sitemap. The aim is that AI assistants and web search can find the app and describe it correctly.
+  - index.html:
+    - New plain "Questions and answers" section. It covers who the app is for, how taking attendance works, that people can't check themselves in, what is free (one group and five roll-call sessions in total), what Pro costs ($4.99 a week after 3 days free, $29.99 a year, $59.99 once), no account, offline use, data staying on the iPhone, what the PDF report contains, the CSV export, and iPhone only.
+    - FAQPage structured data is built from the same text and matches the visible text exactly (checked with a script, 11 of 11). The old FAQ block did not match and was replaced.
+    - A "Who uses it" list links to the new pages.
+    - Smart App Banner added.
+    - The footer now says Yearly is $29.99/year, with no trial.
+  - New pages, each with its own title, description, canonical link, Smart App Banner, App Store link and a short "What it does not do" list:
+    - teachers.html
+    - coaches.html
+    - church.html (Sunday school and youth groups)
+    - clubs.html (clubs, scouts, volunteer groups)
+  - Claims were checked against the code: free limits in src/state.tsx, PDF contents in src/report.ts, CSV columns in exportCsv in src/db.ts, iPhone only from supportsTablet false. The pages make no claim of self check-in, a time clock or sync, and contain no reviews or download numbers.
+  - sitemap.xml lists all seven pages. robots.txt allows all and points to the sitemap. The Google verification file is unchanged.
+  - Follow-ups in this commit:
+    - support.html: Yearly is $29.99 a year with no trial; Weekly keeps its 3-day free trial.
+    - The headings of support.html and privacy.html no longer use an em dash. They now read "Support for ..." and "Privacy Policy for ...".
+    - The one em dash in privacy.html's text ("delete the app. Everything it stored goes with it.") became a full stop. The meaning is the same.
+    - Smart App Banner added to both pages.
+    - The sitemap lastmod for both pages is now Dec 16.
+  - Checked: every page loads in Chromium with no console errors, and all internal links resolve. There are no em or en dashes in any site file. Every page except the Google verification file has the banner tag.
+  - Not fixable from here: crawlers only read robots.txt at the root of the host (bkdigitalleads-cmyk.github.io/robots.txt), so the copy under /attend/ will be ignored. Submit https://bkdigitalleads-cmyk.github.io/attend/sitemap.xml in Google Search Console (already verified) and in Bing Webmaster Tools.
 - 2026-12-16: 1.0.10 build 12 (526d28d), review follow-ups on the same branch and PR (not merged, no EAS run). Version and build number unchanged: nothing has been built since 327afd7.
   - Groups home row (src/screens/Groups.tsx, groupRowMeta in src/rollFlow.ts): the line under the name now reads "14 people · 12 days · last Nov 24", which used to be "14 people · 12 sessions · last Tue, Nov 24". It says days, not sessions, and has no weekday. On a 6.1 inch iPhone (390 pt) the line has 230 pt. The new line measures 197 pt, and the long case "128 people · 365 days · last Dec 31" measures 213 pt. The old line was 252 pt, so it was cut off. Measured in Chromium with Inter, which runs about as wide as SF Pro at 13 pt. "Sessions" stays on the upgrade screen, the Settings card and in the store text.
   - Dark mode, white on amber (1.8:1) changed to the main button's dark ink (theme.onAccent, 9.3:1):
