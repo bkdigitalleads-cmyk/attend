@@ -170,7 +170,8 @@ test('wiring: the report preview and the group sheet hand over on onDismiss', ()
   assert.ok(read('src/screens/ReportPreview.tsx').includes('onDismiss={onDismiss}'));
 
   const group = read('src/screens/GroupDetail.tsx');
-  const cap = group.slice(group.indexOf('FREE_SESSION_LIMIT) {'), group.indexOf('return;', group.indexOf('FREE_SESSION_LIMIT) {')));
+  // 1.0.10: the free-cap branch is the 'paywall' case of takeAttendanceAction (src/rollFlow.ts).
+  const cap = group.slice(group.indexOf("case 'paywall':"), group.indexOf('return;', group.indexOf("case 'paywall':")));
   assert.ok(cap.indexOf('afterClose.queue(showPaywall)') >= 0 && cap.indexOf('afterClose.queue(showPaywall)') < cap.indexOf('onClose()'));
   assert.match(group, /<Modal\s+visible=\{groupId != null\}[^>]*onDismiss=\{afterClose\.dismissed\}/);
 });

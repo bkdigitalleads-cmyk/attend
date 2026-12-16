@@ -2,18 +2,21 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as StoreReview from 'expo-store-review';
 import { getOffering } from './purchases';
 import { todayIso } from './db';
+import { type RollCallTrigger, rollCallReviewTrigger } from './reviewMoments';
 
 /**
  * App Store rating asks, at moments of value. Each trigger fires at most once
  * ever, at most one prompt per launch, and StoreKit still decides whether the
  * prompt is actually shown (it caps it at 3 a year).
- *   rollcall  - first finished roll call
- *   export    - first report export (PDF or CSV)
- *   purchase  - right after a trial or purchase from the onboarding paywall
- *   laterDay  - first launch on a later calendar day than install
+ *   rollcall   - first finished roll call
+ *   rollcall10 - after the 10th saved roll call (1.0.10)
+ *   rollcall25 - after the 25th saved roll call (1.0.10)
+ *   export     - first report export (PDF or CSV)
+ *   purchase   - right after a trial or purchase from the onboarding paywall
+ *   laterDay   - first launch on a later calendar day than install
  * Never while the Lifetime launch offer is free (Free mode).
  */
-export type ReviewTrigger = 'rollcall' | 'export' | 'purchase' | 'laterDay';
+export type ReviewTrigger = RollCallTrigger | 'export' | 'purchase' | 'laterDay';
 
 const triggerKey = (t: ReviewTrigger) => `attend.review.${t}.v1`;
 /** Before 1.0.5 a single flag covered roll call and export, whichever came first. */
@@ -47,6 +50,12 @@ export async function maybeRequestReview(trigger: ReviewTrigger): Promise<void> 
   } finally {
     if (launchState === 'checking') launchState = 'idle';
   }
+}
+
+/** After a roll call closes: savedRollCalls is every roll call on this iPhone. See reviewMoments.ts. */
+export async function maybeRequestReviewAfterRollCall(savedRollCalls: number): Promise<void> {
+  const trigger = rollCallReviewTrigger(savedRollCalls);
+  if (trigger) await maybeRequestReview(trigger);
 }
 
 /** Kept for the Report screen. */

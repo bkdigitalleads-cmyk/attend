@@ -7,7 +7,7 @@ import { useTheme, fonts } from './src/theme';
 import { AppProvider, useApp } from './src/state';
 import LockGate, { useLocked } from './src/LockGate';
 import GroupsScreen from './src/screens/Groups';
-import GroupDetail from './src/screens/GroupDetail';
+import GroupDetail, { type GroupIntent } from './src/screens/GroupDetail';
 import ReportScreen from './src/screens/Report';
 import SettingsScreen from './src/screens/Settings';
 import PaywallModal from './src/screens/Paywall';
@@ -15,6 +15,7 @@ import Onboarding from './src/screens/Onboarding';
 import Welcome from './src/screens/Welcome';
 import { countGroups, countSessions } from './src/db';
 import { maybeRequestReviewOnLaunch } from './src/reviews';
+import { Icon, type IconName } from './src/icons';
 
 const ONBOARDED_KEY = 'attend.onboarded.v1';
 
@@ -22,10 +23,10 @@ export const PRIVACY_URL = 'https://bkdigitalleads-cmyk.github.io/attend/privacy
 
 type Tab = 'groups' | 'report' | 'settings';
 
-const TABS: { key: Tab; label: string; icon: string }[] = [
-  { key: 'groups', label: 'Groups', icon: '👥' },
-  { key: 'report', label: 'Report', icon: '📄' },
-  { key: 'settings', label: 'Settings', icon: '⚙️' },
+const TABS: { key: Tab; label: string; icon: IconName }[] = [
+  { key: 'groups', label: 'Groups', icon: 'users' },
+  { key: 'report', label: 'Report', icon: 'file-text' },
+  { key: 'settings', label: 'Settings', icon: 'settings' },
 ];
 
 function Shell() {
@@ -34,7 +35,7 @@ function Shell() {
   const { ready, isPro, showPaywall, paywallVisible } = useApp();
   const [tab, setTab] = useState<Tab>('groups');
   const [onboarded, setOnboarded] = useState<boolean | null>(null);
-  const [openGroupId, setOpenGroupId] = useState<number | null>(null);
+  const [openGroup, setOpenGroup] = useState<{ id: number; intent: GroupIntent } | null>(null);
   // Onboarding order: value screens (+ trial and reminder screens), paywall, attribution question.
   const [step, setStep] = useState<'welcome' | 'paywall' | 'question'>('welcome');
   const paywallOpened = useRef(false);
@@ -92,7 +93,7 @@ function Shell() {
       <LaunchReview />
       <View style={{ flex: 1, backgroundColor: theme.bg, paddingTop: insets.top }}>
         <View style={{ flex: 1 }}>
-          {tab === 'groups' && <GroupsScreen onOpenGroup={setOpenGroupId} />}
+          {tab === 'groups' && <GroupsScreen onOpenGroup={(id, intent = null) => setOpenGroup({ id, intent })} />}
           {tab === 'report' && <ReportScreen />}
           {tab === 'settings' && <SettingsScreen />}
         </View>
@@ -112,13 +113,13 @@ function Shell() {
                 accessibilityRole="tab"
                 accessibilityState={{ selected: active }}
               >
-                <Text style={[styles.tabIcon, { opacity: active ? 1 : 0.45 }]}>{t.icon}</Text>
+                <Icon name={t.icon} size={22} color={active ? theme.accent : theme.textFaint} />
                 <Text style={[styles.tabLabel, { color: active ? theme.accent : theme.textFaint }]}>{t.label}</Text>
               </Pressable>
             );
           })}
         </View>
-        <GroupDetail groupId={openGroupId} onClose={() => setOpenGroupId(null)} />
+        <GroupDetail groupId={openGroup?.id ?? null} intent={openGroup?.intent ?? null} onClose={() => setOpenGroup(null)} />
         <PaywallModal privacyUrl={PRIVACY_URL} />
       </View>
     </LockGate>
@@ -151,6 +152,5 @@ export default function App() {
 const styles = StyleSheet.create({
   tabBar: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 8 },
   tabItem: { flex: 1, alignItems: 'center', gap: 2 },
-  tabIcon: { fontSize: 20 },
   tabLabel: { fontSize: 11, fontWeight: fonts.weight.medium },
 });

@@ -13,13 +13,16 @@ import {
 } from 'react-native';
 import { useTheme, fonts } from '../theme';
 import { Card, PillButton } from '../components';
-import { useApp, FREE_GROUP_LIMIT } from '../state';
-import { getGroups, insertGroup, Group, prettyDate } from '../db';
+import { useApp, FREE_GROUP_LIMIT, FREE_SESSION_LIMIT } from '../state';
+import { getGroups, insertGroup, Group, todayIso } from '../db';
 import { LockOverlay } from '../LockGate';
 import { requiredHint } from '../hints';
 import { HintLine, useHint, useShake } from '../feedback';
+import { Icon } from '../icons';
+import { groupRowMeta, homeRowButtonLabel, takeAttendanceAction } from '../rollFlow';
+import type { GroupIntent } from './GroupDetail';
 
-export default function GroupsScreen({ onOpenGroup }: { onOpenGroup: (id: number) => void }) {
+export default function GroupsScreen({ onOpenGroup }: { onOpenGroup: (id: number, intent?: GroupIntent) => void }) {
   const theme = useTheme();
   const { isPro, showPaywall, dataVersion, bumpData } = useApp();
   const [groups, setGroups] = useState<Group[]>([]);
@@ -57,10 +60,26 @@ export default function GroupsScreen({ onOpenGroup }: { onOpenGroup: (id: number
     onOpenGroup(id);
   };
 
-  const renderItem = ({ item }: { item: Group }) => (
-    <Pressable onPress={() => onOpenGroup(item.id)}>
+  // The row's button: today's roll call for this group (the existing one if today has one),
+  // or the People tab when there is nobody to mark yet.
+  const onRowButton = (g: Group) => {
+    const action = takeAttendanceAction({
+      activePeople: g.peopleCount,
+      hasToday: g.lastSessionDate === todayIso(),
+      isPro,
+      totalSessions: groups.reduce((n, x) => n + x.sessionCount, 0),
+      freeLimit: FREE_SESSION_LIMIT,
+    });
+    if (action === 'paywall') return showPaywall();
+    onOpenGroup(g.id, action === 'addPeople' ? 'people' : 'take');
+  };
+
+  const renderItem = ({ item }: { item: Group }) => {
+    const label = homeRowButtonLabel(item.peopleCount);
+    // Two separate buttons (not one inside the other), so VoiceOver can reach both.
+    return (
       <Card theme={theme} style={styles.itemCard}>
-        <View style={styles.itemRow}>
+        <Pressable onPress={() => onOpenGroup(item.id)} style={styles.itemRow} accessibilityRole="button">
           <View style={[styles.avatar, { backgroundColor: theme.accentSoft }]}>
             <Text style={[styles.avatarText, { color: theme.accent }]}>
               {item.name.trim().slice(0, 1).toUpperCase() || '?'}
@@ -71,16 +90,23 @@ export default function GroupsScreen({ onOpenGroup }: { onOpenGroup: (id: number
               {item.name}
             </Text>
             <Text style={[styles.itemMeta, { color: theme.textFaint }]} numberOfLines={1}>
-              {item.peopleCount} {item.peopleCount === 1 ? 'person' : 'people'} · {item.sessionCount}{' '}
-              {item.sessionCount === 1 ? 'session' : 'sessions'}
-              {item.lastSessionDate ? ` · last ${prettyDate(item.lastSessionDate, false)}` : ''}
+              {groupRowMeta(item.peopleCount, item.sessionCount, item.lastSessionDate)}
             </Text>
           </View>
-          <Text style={{ color: theme.textFaint, fontSize: 22 }}>›</Text>
-        </View>
+          <Icon name="chevron-right" size={20} color={theme.textFaint} />
+        </Pressable>
+        <Pressable
+          onPress={() => onRowButton(item)}
+          accessibilityRole="button"
+          accessibilityLabel={`${label}, ${item.name}`}
+          style={({ pressed }) => [styles.rowBtn, { backgroundColor: theme.accent, opacity: pressed ? 0.85 : 1 }]}
+        >
+          <Icon name={item.peopleCount > 0 ? 'check-square' : 'user-plus'} size={17} color={theme.onAccent} />
+          <Text style={[styles.rowBtnText, { color: theme.onAccent }]}>{label}</Text>
+        </Pressable>
       </Card>
-    </Pressable>
-  );
+    );
+  };
 
   return (
     <View style={{ flex: 1 }}>
@@ -101,7 +127,8 @@ export default function GroupsScreen({ onOpenGroup }: { onOpenGroup: (id: number
                   accessibilityRole="button"
                   accessibilityLabel="Get Attendance Tracker Pro"
                 >
-                  <Text style={styles.proBtnText}>⭐ Get Pro</Text>
+                  <Icon name="star" size={14} color="#141B2E" />
+                  <Text style={styles.proBtnText}>Get Pro</Text>
                 </Pressable>
               )}
             </View>
@@ -112,7 +139,9 @@ export default function GroupsScreen({ onOpenGroup }: { onOpenGroup: (id: number
         }
         ListEmptyComponent={
           <Card theme={theme} style={styles.empty}>
-            <Text style={styles.emptyIcon}>📋</Text>
+            <View style={[styles.emptyIcon, { backgroundColor: theme.accentSoft }]}>
+              <Icon name="clipboard" size={28} color={theme.accent} />
+            </View>
             <Text style={[styles.emptyTitle, { color: theme.text }]}>Set up your first group</Text>
             <Text style={[styles.emptyBody, { color: theme.textSecondary }]}>
               Add the roster once. From then on, taking attendance is one tap per exception.
@@ -127,7 +156,7 @@ export default function GroupsScreen({ onOpenGroup }: { onOpenGroup: (id: number
           style={[styles.fab, { backgroundColor: theme.accent }]}
           accessibilityLabel="Add group"
         >
-          <Text style={styles.fabText}>＋</Text>
+          <Icon name="plus" size={28} color={theme.onAccent} />
         </Pressable>
       )}
 
@@ -183,7 +212,7 @@ export default function GroupsScreen({ onOpenGroup }: { onOpenGroup: (id: number
 
 const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  proBtn: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  proBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
   proBtnText: { fontSize: 13, fontWeight: fonts.weight.bold, color: '#141B2E' },
   list: { padding: 20, paddingBottom: 100 },
   header: { marginBottom: 14 },
@@ -195,8 +224,18 @@ const styles = StyleSheet.create({
   avatarText: { fontSize: 18, fontWeight: fonts.weight.bold },
   itemName: { fontSize: 17, fontWeight: fonts.weight.semibold },
   itemMeta: { fontSize: 13, marginTop: 2 },
+  rowBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: 12,
+    borderRadius: 10,
+    paddingVertical: 10,
+  },
+  rowBtnText: { fontSize: 15, fontWeight: fonts.weight.semibold },
   empty: { alignItems: 'center', padding: 24, gap: 10, marginTop: 20 },
-  emptyIcon: { fontSize: 40 },
+  emptyIcon: { width: 56, height: 56, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   emptyTitle: { fontSize: 18, fontWeight: fonts.weight.bold },
   emptyBody: { fontSize: 14, lineHeight: 20, textAlign: 'center', marginBottom: 6 },
   fab: {
@@ -213,7 +252,6 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 3 },
   },
-  fabText: { color: '#fff', fontSize: 28, lineHeight: 32, fontWeight: fonts.weight.bold },
   sheet: { flex: 1, padding: 20 },
   sheetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 },
   sheetTitle: { fontSize: 17, fontWeight: fonts.weight.bold },

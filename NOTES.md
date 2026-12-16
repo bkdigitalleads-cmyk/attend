@@ -2,6 +2,21 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
+- 2026-12-16: 1.0.10 build 12 (0d6ca86), roll call chip contrast, same branch and PR (not merged, no EAS run). Version and build number unchanged. Before this, main (4e33fcd, the website PR) was merged into the branch: the website files are identical to main, and NOTES.md keeps every entry, newest first.
+  - Selected roll call chips (new src/chipColors.ts; src/screens/RollCall.tsx uses it). The rule: the letter is white when white is at least 4.5:1 on the chip; otherwise it uses the main button's dark ink (#141B2E). This replaces the Late-only fix in 526d28d.
+    - Dark: all four now use the dark ink. Present 8.4:1 (white was 2.1), Absent 5.7 (3.0), Late 9.3 (1.8), Excused 5.9 (2.9).
+    - Light: Late uses the dark ink at 6.0:1 (white was 2.9). Absent stays white at 5.4 and Excused stays white at 4.6.
+    - Light Present is the one exception. Its green #1E8E5A gives 4.1:1 with white and 4.1:1 with the dark ink, so neither passes. Only the selected chip's fill moves to #1D8756, the smallest step (1% darker) at which white passes (4.5:1). The green of the Present count, the report bars and everything else is unchanged.
+  - The unselected chips, the counts above the list and the Report group chip (526d28d) are unchanged.
+  - Tests: npm test 55/55. tests/theme.test.mjs checks:
+    - every selected chip in both themes is at least 4.5:1;
+    - the rule, chip by chip (white kept wherever it passes, the dark ink otherwise);
+    - that the dark ink is the main button ink;
+    - the light Present exception;
+    - that roll call takes its colours from chipColors.ts with no hard-coded white.
+    The rule check fails if the dark-ink step is removed.
+  - Renders redone (docs/design/first-run-1.0.10/): sheet 3 (roll call) and sheet 9 (now titled for all chips) changed, and so did sheet 4, which also shows selected chips. The other sheets are byte for byte the same.
+  - Checked: npx tsc --noEmit clean. npx expo export -p ios bundles.
 - 2026-12-16: website only (4e3f8b6 and 9a1fdb9), on branch claude/attend-web from main 80ad7fe (PR, not merged). No app change and no version or build number change. None of these files is in the EAS workflow paths, so merging updates GitHub Pages and does not start a build.
   - Why: ChatGPT already sends a good share of Attend's downloads, and the site was one page with no sitemap. The aim is that AI assistants and web search can find the app and describe it correctly.
   - index.html:
@@ -25,6 +40,66 @@ Newest first. One entry per commit: date, version/build, what changed and why.
     - The sitemap lastmod for both pages is now Dec 16.
   - Checked: every page loads in Chromium with no console errors, and all internal links resolve. There are no em or en dashes in any site file. Every page except the Google verification file has the banner tag.
   - Not fixable from here: crawlers only read robots.txt at the root of the host (bkdigitalleads-cmyk.github.io/robots.txt), so the copy under /attend/ will be ignored. Submit https://bkdigitalleads-cmyk.github.io/attend/sitemap.xml in Google Search Console (already verified) and in Bing Webmaster Tools.
+- 2026-12-16: 1.0.10 build 12 (526d28d), review follow-ups on the same branch and PR (not merged, no EAS run). Version and build number unchanged: nothing has been built since 327afd7.
+  - Groups home row (src/screens/Groups.tsx, groupRowMeta in src/rollFlow.ts): the line under the name now reads "14 people · 12 days · last Nov 24", which used to be "14 people · 12 sessions · last Tue, Nov 24". It says days, not sessions, and has no weekday. On a 6.1 inch iPhone (390 pt) the line has 230 pt. The new line measures 197 pt, and the long case "128 people · 365 days · last Dec 31" measures 213 pt. The old line was 252 pt, so it was cut off. Measured in Chromium with Inter, which runs about as wide as SF Pro at 13 pt. "Sessions" stays on the upgrade screen, the Settings card and in the store text.
+  - Dark mode, white on amber (1.8:1) changed to the main button's dark ink (theme.onAccent, 9.3:1):
+    - the Late chip in roll call (src/screens/RollCall.tsx, chipInk). Light mode and the other chips are unchanged.
+    - the selected group chip on Report (src/screens/Report.tsx). It is filled with the accent, so it now uses onAccent, which is still white on navy in light mode.
+  - store/metadata.md, App Review notes: the first-launch trial and reminder screens appear only when the lead plan (Yearly) has a free trial the Apple ID can still get. Yearly has none now, so the paywall opens straight after the three intro screens. The general note now says only a plan with a trial states its trial length (today only Weekly). The behaviour of those screens is unchanged.
+  - Tests: npm test 52/52. tests/rollflow.test.mjs checks the row line, the long case and that "session" is gone from the home rows. tests/theme.test.mjs checks that Late's amber is the accent in dark mode, that the ink is at least 4.5:1 on it, that white was not, and the two code paths. The Report check fails with the old white.
+  - Renders in docs/design/first-run-1.0.10/ were redone from fresh before and after shots. Only 1-groups-home and 3-roll-call-dark changed. New: 9-amber-chips (Report with two groups and the roll call with a Late chip) and 1b-groups-home-6.1-inch (390 pt wide).
+  - Checked: npx tsc --noEmit clean. npx expo export -p ios bundles.
+  - Noticed, not changed:
+    - Other selected roll call chips in dark mode are also white on a light fill: Present 2.1:1 (#4FCB8A), Absent 3.0:1 (#F06A5E), Excused 2.9:1 (#8E97B0). The dark ink would give 8.4, 5.7 and 5.9.
+    - In light mode the Late chip is white on #D08A0B, 2.9:1. The dark ink would give 6.0.
+- 2026-12-16: 1.0.10 build 12 (327afd7), on branch claude/attend-1.0.10 from main 80ad7fe (PR, not merged, no EAS run). 1.0.9 build 11 is with Apple.
+  - Why: Brian tested build 11 as a new user and got stuck twice. After adding people he could not find how to take attendance (the button was only on the Sessions tab), and on the roll call Done sat top left like a cancel button. Goal: a new user reaches a first saved attendance without guessing, and the app stops looking template-made.
+  - Group screen (src/screens/GroupDetail.tsx):
+    - "Take attendance today" shows on both tabs as soon as the group has one active person. On People it is pinned under the list, above the home indicator. With nobody yet, the Attendance tab says to add people first and has an "Add people" button that switches tabs (the button used to show and then raise an alert).
+    - Tabs read "Attendance" (no count) and "People (n)".
+    - After "Save attendance" the group screen switches to Attendance and shows "Saved. 3 of 4 present." for about 3 seconds, also read out by VoiceOver. Present counts Late too, the same as the "3/4 present" on each day in the list and the report percent (a late arrival was there).
+    - The back button is a chevron icon plus "Groups".
+  - Roll call (src/screens/RollCall.tsx):
+    - Done is gone. Top left is a back chevron ("Back"); it keeps the marks, since every tap already saves.
+    - "Save attendance": full width main button pinned at the bottom above the safe area. It waits for the last mark to be written, saves a note being typed, gives a success haptic, and returns to the group with the counts.
+    - Delete moved out of the top bar to a small red "Delete this day" link after the last person. It still asks first.
+    - First-run tip under the counts: "Everyone starts present. Tap A, L or E to change someone." It shows only while the install has at most one day saved (so updates from 1.0.9 with saved days never see it) and stops after the first Save attendance (AsyncStorage attend.rollTipDone.v1).
+    - Note placeholder: "Add a note for this day (optional)" (was "Add a session name" and "Session name (optional)"). Same stored field.
+  - Groups home (src/screens/Groups.tsx, App.tsx): each group has a "Take attendance" button that opens today's roll call for that group directly, the existing one if today already has one. The group sheet slides in first and the roll call is presented once the sheet reports onShow (2 s fallback), because iOS refuses to present a modal over one still sliding in (see modalHandoff.ts; that file is unchanged). With nobody in the group the button reads "Add people" and opens the People tab. At the free 5-session limit with no day today it opens the upgrade screen straight from home, with no sheet in between. The rest of the row still opens the group; row and button are two separate buttons so VoiceOver reaches both. The decision is one function, takeAttendanceAction in new src/rollFlow.ts, used by home and the group screen.
+  - Report, By person (src/screens/Report.tsx): "7P 2L 0A 3E" is now "7 present, 2 late, 3 excused" under the name, only the non-zero counts ("Not marked yet" when all are zero). Bar and percent kept.
+  - Line icons in place of emoji (new src/icons.tsx): tab bar, Get Pro star, empty state, the add button, upgrade screen feature list, first-launch screens (including the trial and reminder screens), the one-tap question, the Face ID lock screen, back chevrons and the group row chevron. One set, Feather (24 px grid, 2 px line). New JavaScript dependency @expo/vector-icons ^15.0.2 (15.1.1 installed, the range SDK 57 lists in bundledNativeModules.json). It draws with a bundled font file (only Feather.ttf, 56 KB, ends up in the iOS bundle) through expo-font. expo-font 57.0.1 was already in the app as part of expo; it is now also listed in package.json (~57.0.1, still 57.0.1 in the lockfile) so npm does not pull a second copy. No new native module. I could not read the Inventory or Timesheet repos from this session (access is limited to attend), so Feather is my pick, not a copy of theirs.
+    - In passing: the add button on Groups now uses onAccent, so in dark mode it is dark ink on amber instead of white on amber (one of the 2026-12-13 Noticed items).
+  - Settings (src/screens/Settings.tsx): the report fields read "e.g. Lincoln High School" and "e.g. Coach Rivera" in the grey placeholder colour. New "Rate this app" row opens https://apps.apple.com/app/id6815065594?action=write-review.
+  - Ratings (src/reviews.ts, new src/reviewMoments.ts): two more ask moments, after the 10th and after the 25th saved roll call, each once ever, with the same guards (one ask per launch, never in Free mode, only when StoreKit can ask, StoreKit still decides). Only the highest moment reached is tried, so someone updating with 30 days saved is asked once, not three times. "Saved roll calls" is every day on this iPhone, counted when a roll call closes, as the first-roll-call ask already did. The old pre-1.0.5 flag still counts as the first ask only. Asked for by Brian in this request; the existing three triggers are unchanged.
+  - store/metadata.md: description now says "a Yearly subscription ($29.99/year)" (no trial; App Store Connect already changed). Pricing section notes the yearly trial was removed. What's New (1.0.10) drafted. Name, subtitle, keywords, prices and plan order unchanged.
+  - app.json: version 1.0.9 to 1.0.10, ios.buildNumber 11 to 12.
+  - Not changed: name, subtitle, keywords, prices, plan order, free limits, the 1.0.9 report preview flow, src/modalHandoff.ts, the data model (no schema change).
+  - Tests: npm test 50/50 (was 30). New tests/rollflow.test.mjs: when the button shows and that it is on both tabs, the tab labels, every takeAttendanceAction case (including today's day still opening at the free limit), the home row label and wiring, "Saved. X of Y present." numbers (late counts as present), the roll call layout (Save at the bottom, no Done, Delete at the end with a confirm), the note placeholder, the plain-word report rows, the tip rule, the Settings placeholders and review link, and no emoji left in the screens. New tests/reviews.test.mjs runs the real src/reviews.ts against in-memory storage, a fake StoreKit and a fake offering (tests/stubs/, wired in tests/hooks.mjs): the 10th and 25th asks fire once ever, an update with 30 days asks once, one ask per launch, nothing in Free mode or without StoreKit (and the moment stays open), nothing before the first roll call. Seen to fail with the threshold moved to 11 and with the Free mode guard removed. tests/handoff.test.mjs: the group-sheet check now finds the free-limit branch in its new switch.
+  - Checked: npx tsc --noEmit clean. npx expo export -p ios --clear bundles (799 modules, was 775; Feather.ttf is the only new asset). npx expo-doctor 20/21, the same newArchEnabled note. Renders in docs/design/first-run-1.0.10/ (before = main 80ad7fe, after = this branch; same scratch React Native Web setup as 1.0.9, with the mocked offering's Yearly trial removed to match the store): groups home, group screen on both tabs, roll call with Save attendance and the tip, Delete at the end of the list, the saved confirmation, report rows, empty state and tab bar, upgrade screen, Settings, light and dark. The first-run sheets start from an empty app: new group, four people, first roll call, one absent, Save.
+  - Only a phone can prove:
+    - that the roll call opens over the group sheet from the home button every time (onShow on a real device), with no stuck or missing screen;
+    - Save attendance sits clear of the home indicator, and with the keyboard up on People the pinned button stays usable;
+    - the icon font is loaded before the first screen draws (no blank icons for a frame on a cold start);
+    - the success haptic, and VoiceOver reading "Saved. ..." and both buttons on a home row;
+    - Rate this app opens the App Store on the write-a-review sheet.
+  - TestFlight checklist (build 12):
+    - [ ] Fresh install: welcome, upgrade screen (close it), question. Add a group, add four people. The pinned "Take attendance today" shows under the list as soon as the first name is added.
+    - [ ] Tap it: the tip line shows under the counts. Mark one absent, Save attendance: back on Attendance with "Saved. 3 of 4 present."
+    - [ ] Open that day again from the list: no tip. Back keeps the marks.
+    - [ ] Groups home: "Take attendance" on the row opens today's roll call (the same day, not a new one). A new empty group shows "Add people" and lands on People.
+    - [ ] Free account with 5 days and none today: the home button opens the upgrade screen; close it and Get Pro still works.
+    - [ ] Delete this day at the end of the list asks first, then returns to the group.
+    - [ ] Report: By person rows read like "9 present, 1 late, 1 absent".
+    - [ ] Icons in light and dark: tab bar, Get Pro, add button, upgrade screen, Face ID lock screen.
+    - [ ] Settings: Rate this app opens the review page. The two report fields read "e.g. ..." when empty.
+  - Noticed, not changed:
+    - The first-launch trial and reminder screens, the Settings upgrade card's "Starts with ..." and the upgrade screen subtitle all follow the lead plan, Yearly. With the yearly trial gone they no longer show for anyone, though Weekly still has 3 days free. The 1.0.5 App Review note in store/metadata.md still describes those screens, and the general note says each plan row states its trial length.
+    - The word "session" is still used on the home rows ("12 sessions"), the upgrade screen ("Unlimited groups and sessions"), the Settings card and the store text, while the tab now says Attendance.
+    - The rating check also runs when a day is deleted from the roll call (as before).
+    - Text characters, not emoji, left as they were: the ✕ close buttons, the ✓ marks, and the › on Settings rows and People rows.
+    - The group sheet and roll call headers use a fixed 58 pt top padding rather than the safe-area inset.
+    - Still open from 2026-12-13: the Late chip in roll call and the selected group chip on Report are white on amber in dark mode.
+    - Still open from earlier entries: expo-doctor's newArchEnabled note, CLAUDE.md's out-of-date subtitle note, the em dash in privacy.html's heading, refreshPro() unused.
 - 2026-12-15: 1.0.9 build 11 (3eac429), on branch claude/attend-1.0.9-build11 from main 113ec43 (PR, not merged, no EAS run). Build 10 is built and was not submitted; this replaces it for review.
   - Why: "Get this report as a PDF" closed the preview (a fullScreen iOS Modal) and opened the upgrade screen (another Modal) on a fixed 450 ms timer. If the preview had not finished sliding away by then, iOS refuses to present the upgrade screen. React Native 0.86 marks its modal as presented before asking UIKit (RCTModalHostViewComponentView.mm, ensurePresentedOnlyIfNeeded), and only sends onShow from UIKit's completion block, which never runs for a refused presentation. So nothing appears, paywallVisible stays true, and every later upgrade button does nothing until the app is restarted. The same pattern failed on Brian's phone in another app. The 5-session cap in GroupDetail used the same timer (AUDIT 1).
   - Fix, new src/modalHandoff.ts (pure, tested) and src/useAfterDismiss.ts:

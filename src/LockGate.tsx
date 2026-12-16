@@ -3,6 +3,7 @@ import { AppState as RNAppState, Keyboard, StyleSheet, Text, View } from 'react-
 import * as LocalAuthentication from 'expo-local-authentication';
 import { useTheme, fonts } from './theme';
 import { PillButton } from './components';
+import { Icon } from './icons';
 import { useApp } from './state';
 
 const LockCtx = createContext<{ locked: boolean; unlock: () => void }>({
@@ -93,7 +94,9 @@ export function LockOverlay() {
 
   return (
     <View style={[StyleSheet.absoluteFill, styles.container, { backgroundColor: theme.bg }]} accessibilityViewIsModal>
-      <Text style={styles.emoji}>🔒</Text>
+      <View style={[styles.icon, { backgroundColor: theme.accentSoft }]}>
+        <Icon name="lock" size={28} color={theme.accent} />
+      </View>
       <Text style={[styles.title, { color: theme.text }]}>Attendance Tracker is locked</Text>
       <Text style={[styles.sub, { color: theme.textSecondary }]}>
         Your rosters are protected with Face ID.
@@ -107,7 +110,7 @@ export function LockOverlay() {
 
 const styles = StyleSheet.create({
   container: { alignItems: 'center', justifyContent: 'center', padding: 32, zIndex: 1000 },
-  emoji: { fontSize: 44, marginBottom: 12 },
+  icon: { width: 56, height: 56, borderRadius: 16, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
   title: { fontSize: 22, fontWeight: fonts.weight.bold },
   sub: { fontSize: 15, marginTop: 6, textAlign: 'center' },
 });

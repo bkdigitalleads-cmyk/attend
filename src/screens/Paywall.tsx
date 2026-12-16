@@ -27,6 +27,7 @@ import { cancelTrialReminder, scheduleTrialReminderIfTrial } from '../reminder';
 import { maybeRequestReview } from '../reviews';
 import { HINTS } from '../hints';
 import { HintLine, useHint } from '../feedback';
+import { Icon, type IconName } from '../icons';
 
 /** On the first-launch paywall the ✕ appears after this delay. */
 const ONBOARDING_CLOSE_DELAY_MS = 3000;
@@ -38,12 +39,12 @@ const DONE_MS = 1000;
 const BAR_TEXT_SCALE = 1.3;
 
 // Copy lever 1: the word "free" sits next to a feature.
-const FEATURES: { icon: string; title: string; sub: string; free?: boolean }[] = [
-  { icon: '✅', title: 'Take roll in one tap', sub: 'Everyone starts present. Tap only the exceptions.', free: true },
-  { icon: '📄', title: 'Attendance report PDF', sub: 'Per-person totals and the full register grid, ready to hand in.' },
-  { icon: '👥', title: 'Unlimited groups and sessions', sub: 'Every class, team, room, or crew you run.' },
-  { icon: '🧾', title: 'CSV export', sub: 'Every mark as a spreadsheet, yours to keep.' },
-  { icon: '🔒', title: 'Face ID lock', sub: 'Your roster stays your business.' },
+const FEATURES: { icon: IconName; title: string; sub: string; free?: boolean }[] = [
+  { icon: 'check-circle', title: 'Take roll in one tap', sub: 'Everyone starts present. Tap only the exceptions.', free: true },
+  { icon: 'file-text', title: 'Attendance report PDF', sub: 'Per-person totals and the full register grid, ready to hand in.' },
+  { icon: 'users', title: 'Unlimited groups and sessions', sub: 'Every class, team, room, or crew you run.' },
+  { icon: 'grid', title: 'CSV export', sub: 'Every mark as a spreadsheet, yours to keep.' },
+  { icon: 'lock', title: 'Face ID lock', sub: 'Your roster stays your business.' },
 ];
 
 const TERMS_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
@@ -238,7 +239,7 @@ export default function PaywallModal({ privacyUrl, onboarding = false }: { priva
           <View style={[styles.features, compact && styles.featuresCompact]}>
             {FEATURES.map((f) => (
               <View key={f.title} style={styles.feature}>
-                <Text style={styles.featureIcon}>{f.icon}</Text>
+                <Icon name={f.icon} size={20} color={theme.accent} style={styles.featureIcon} />
                 <View style={{ flex: 1 }}>
                   <View style={styles.featureTitleRow}>
                     <Text style={[styles.featureTitle, { color: theme.text }]}>{f.title}</Text>
@@ -400,7 +401,7 @@ const styles = StyleSheet.create({
   features: { gap: 10 },
   featuresCompact: { gap: 7 },
   feature: { flexDirection: 'row', gap: 11, alignItems: 'flex-start' },
-  featureIcon: { fontSize: 20 },
+  featureIcon: { marginTop: 1 },
   featureTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   featureTitle: { fontSize: 15, fontWeight: fonts.weight.semibold },
   featureSub: { fontSize: 13, lineHeight: 18, marginTop: 1 },
