@@ -2,7 +2,7 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
-- 2026-12-16: 1.0.10 build 12 (this commit), review follow-ups on the same branch and PR (not merged, no EAS run). Version and build number unchanged: nothing has been built since 327afd7.
+- 2026-12-16: 1.0.10 build 12 (526d28d), review follow-ups on the same branch and PR (not merged, no EAS run). Version and build number unchanged: nothing has been built since 327afd7.
   - Groups home row (src/screens/Groups.tsx, groupRowMeta in src/rollFlow.ts): the line under the name now reads "14 people · 12 days · last Nov 24", which used to be "14 people · 12 sessions · last Tue, Nov 24". It says days, not sessions, and has no weekday. On a 6.1 inch iPhone (390 pt) the line has 230 pt. The new line measures 197 pt, and the long case "128 people · 365 days · last Dec 31" measures 213 pt. The old line was 252 pt, so it was cut off. Measured in Chromium with Inter, which runs about as wide as SF Pro at 13 pt. "Sessions" stays on the upgrade screen, the Settings card and in the store text.
   - Dark mode, white on amber (1.8:1) changed to the main button's dark ink (theme.onAccent, 9.3:1):
     - the Late chip in roll call (src/screens/RollCall.tsx, chipInk). Light mode and the other chips are unchanged.
