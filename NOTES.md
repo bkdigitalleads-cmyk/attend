@@ -2,7 +2,7 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
-- 2026-12-16: website only (4e3f8b6 and this commit), on branch claude/attend-web from main 80ad7fe (PR, not merged). No app change and no version or build number change. None of these files is in the EAS workflow paths, so merging updates GitHub Pages and does not start a build.
+- 2026-12-16: website only (4e3f8b6 and 9a1fdb9), on branch claude/attend-web from main 80ad7fe (PR, not merged). No app change and no version or build number change. None of these files is in the EAS workflow paths, so merging updates GitHub Pages and does not start a build.
   - Why: ChatGPT already sends a good share of Attend's downloads, and the site was one page with no sitemap. The aim is that AI assistants and web search can find the app and describe it correctly.
   - index.html:
     - New plain "Questions and answers" section. It covers who the app is for, how taking attendance works, that people can't check themselves in, what is free (one group and five roll-call sessions in total), what Pro costs ($4.99 a week after 3 days free, $29.99 a year, $59.99 once), no account, offline use, data staying on the iPhone, what the PDF report contains, the CSV export, and iPhone only.
