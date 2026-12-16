@@ -12,7 +12,7 @@ import {
 import * as Haptics from 'expo-haptics';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme, fonts, Theme } from '../theme';
+import { useTheme, fonts } from '../theme';
 import { useApp } from '../state';
 import { LockOverlay } from '../LockGate';
 import { nextDayHint } from '../hints';
@@ -20,6 +20,7 @@ import { HintLine, useHint } from '../feedback';
 import { PillButton } from '../components';
 import { Icon } from '../icons';
 import { ROLL_TIP, shouldShowRollTip, type StatusCounts } from '../rollFlow';
+import { selectedChip, statusColor } from '../chipColors';
 import {
   countSessions,
   deleteSession,
@@ -40,27 +41,6 @@ import {
   updateSession,
   prettyDate,
 } from '../db';
-
-function statusColor(theme: Theme, s: Status): string {
-  switch (s) {
-    case 'present':
-      return theme.success;
-    case 'late':
-      return theme.warn;
-    case 'absent':
-      return theme.danger;
-    case 'excused':
-      return theme.muted;
-  }
-}
-
-/**
- * Text on a selected chip. In dark mode Late is filled with the amber accent, so it takes the
- * main button's dark ink (theme.onAccent, 9.3:1); white there was 1.8:1. The others stay white.
- */
-function chipInk(theme: Theme, s: Status): string {
-  return theme.isDark && s === 'late' ? theme.onAccent : '#fff';
-}
 
 /** Set by the first "Save attendance" on this install: the first-run tip stops showing. */
 const ROLL_TIP_DONE_KEY = 'attend.rollTipDone.v1';
@@ -209,7 +189,8 @@ export default function RollCall({
         <View style={styles.chips}>
           {STATUSES.map((s) => {
             const active = current === s;
-            const c = statusColor(theme, s);
+            // Selected: at least 4.5:1 in both themes (white or the dark ink, see chipColors.ts).
+            const sel = selectedChip(theme, s);
             return (
               <Pressable
                 key={s}
@@ -219,12 +200,12 @@ export default function RollCall({
                 style={[
                   styles.chip,
                   {
-                    backgroundColor: active ? c : theme.card,
-                    borderColor: active ? c : theme.border,
+                    backgroundColor: active ? sel.bg : theme.card,
+                    borderColor: active ? sel.bg : theme.border,
                   },
                 ]}
               >
-                <Text style={[styles.chipText, { color: active ? chipInk(theme, s) : theme.textSecondary }]}>
+                <Text style={[styles.chipText, { color: active ? sel.fg : theme.textSecondary }]}>
                   {STATUS_SHORT[s]}
                 </Text>
               </Pressable>

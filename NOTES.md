@@ -2,6 +2,21 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
+- 2026-12-16: 1.0.10 build 12 (this commit), roll call chip contrast, same branch and PR (not merged, no EAS run). Version and build number unchanged. Before this, main (4e33fcd, the website PR) was merged into the branch: the website files are identical to main, and NOTES.md keeps every entry, newest first.
+  - Selected roll call chips (new src/chipColors.ts; src/screens/RollCall.tsx uses it). The rule: the letter is white when white is at least 4.5:1 on the chip; otherwise it uses the main button's dark ink (#141B2E). This replaces the Late-only fix in 526d28d.
+    - Dark: all four now use the dark ink. Present 8.4:1 (white was 2.1), Absent 5.7 (3.0), Late 9.3 (1.8), Excused 5.9 (2.9).
+    - Light: Late uses the dark ink at 6.0:1 (white was 2.9). Absent stays white at 5.4 and Excused stays white at 4.6.
+    - Light Present is the one exception. Its green #1E8E5A gives 4.1:1 with white and 4.1:1 with the dark ink, so neither passes. Only the selected chip's fill moves to #1D8756, the smallest step (1% darker) at which white passes (4.5:1). The green of the Present count, the report bars and everything else is unchanged.
+  - The unselected chips, the counts above the list and the Report group chip (526d28d) are unchanged.
+  - Tests: npm test 55/55. tests/theme.test.mjs checks:
+    - every selected chip in both themes is at least 4.5:1;
+    - the rule, chip by chip (white kept wherever it passes, the dark ink otherwise);
+    - that the dark ink is the main button ink;
+    - the light Present exception;
+    - that roll call takes its colours from chipColors.ts with no hard-coded white.
+    The rule check fails if the dark-ink step is removed.
+  - Renders redone (docs/design/first-run-1.0.10/): sheet 3 (roll call) and sheet 9 (now titled for all chips) changed, and so did sheet 4, which also shows selected chips. The other sheets are byte for byte the same.
+  - Checked: npx tsc --noEmit clean. npx expo export -p ios bundles.
 - 2026-12-16: website only (4e3f8b6 and 9a1fdb9), on branch claude/attend-web from main 80ad7fe (PR, not merged). No app change and no version or build number change. None of these files is in the EAS workflow paths, so merging updates GitHub Pages and does not start a build.
   - Why: ChatGPT already sends a good share of Attend's downloads, and the site was one page with no sitemap. The aim is that AI assistants and web search can find the app and describe it correctly.
   - index.html:
