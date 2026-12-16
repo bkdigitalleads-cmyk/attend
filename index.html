@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-itunes-app" content="app-id=6815065594">
 <title>Attendance Tracker: Check In for iPhone</title>
 <meta name="description" content="Attendance Tracker: Check In takes roll for your class, team, club, or group in one tap and exports the attendance report as PDF or CSV. Roster, sessions, present / absent / late / excused. Offline, no account.">
 <link rel="canonical" href="https://bkdigitalleads-cmyk.github.io/attend/">
@@ -14,12 +15,100 @@
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Attendance Tracker: Check In","operatingSystem":"iOS","applicationCategory":"EducationalApplication","description":"Attendance tracker for teachers, coaches, and group leaders. Roster, one-tap roll call with present, absent, late, and excused, per-person totals, and a PDF or CSV attendance report.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://bkdigitalleads-cmyk.github.io/attend/"}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
-{"@type":"Question","name":"How do I take attendance for a class or team on my iPhone?","acceptedAnswer":{"@type":"Answer","text":"Add your roster once. Each session, tap Take attendance: everyone starts Present and you tap only the exceptions (absent, late, excused). It takes seconds, and it works offline."}},
-{"@type":"Question","name":"Can I export an attendance report?","acceptedAnswer":{"@type":"Answer","text":"Yes. The PDF report has per-person totals and percentages plus the full register grid by date, with a signature line. There is also a CSV export for spreadsheets and school portals."}},
-{"@type":"Question","name":"Does it work for sports teams, clubs, and church groups?","acceptedAnswer":{"@type":"Answer","text":"Yes. A group is anything with a roster: a class period, a team, a club, a Sunday school room, a crew. You can run as many as you need."}},
-{"@type":"Question","name":"Is my roster private?","acceptedAnswer":{"@type":"Answer","text":"Rosters and marks are stored only on your iPhone. No account, no cloud, no tracking. Optional Face ID lock."}}
-]}
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "Who is Attendance Tracker for?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Anyone who keeps a roster and takes roll: teachers, coaches, Sunday school and youth group leaders, club and scout leaders, and people who run volunteer groups. The leader keeps the list on their own iPhone and marks each person present, absent, late or excused."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "How does taking attendance work?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Add your roster once. Each time the group meets, tap Take attendance. Everyone starts as present, so you only tap the people who are absent, late or excused. Each tap is saved right away."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Can people check themselves in?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "No. The app is for the person running the group, and only that person marks attendance. There is no self check-in, no sign-in kiosk and no time clock, and nothing is sent to the people on the roster."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "What is free?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "The app is free to download. Without paying you get one group and five roll-call sessions in total, with the roster, one-tap roll call and each person's totals in the app. The PDF report and CSV export are part of Pro."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "What does Pro cost?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Pro is $4.99 a week after 3 days free, $29.99 a year, or $59.99 once for lifetime access. Pro adds unlimited groups and sessions, the PDF report, CSV export and a Face ID lock. Subscriptions renew automatically until you cancel them in your Apple ID settings. Prices are in US dollars and can differ by country."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Do I need an account?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "No. There is no sign-up and no login. Open the app and add your first group."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Does it work offline?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes. The roster, roll call and reports all work with no signal, so it is fine in a gym, on a field or in a church basement. Only buying or restoring Pro needs a connection."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Where is my data stored?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Only on your iPhone. Rosters and attendance are not uploaded or synced anywhere, and the app has no ads, analytics or tracking. Because there is no cloud copy, export the PDF or CSV when you want a copy somewhere else. You can also lock the app with Face ID."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "What is in the PDF report?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "One report per group, on US letter pages turned sideways. It shows the group name, your school or organization if you add it, the date range and the date it was made. Then come the number of sessions, the number of people and the average attendance, and a table with each person's present, late, absent and excused counts and their attendance percentage. After that is the full register: names down the side, dates across the top and P, L, A or E in each box. It ends with a signature line with your name and a line for the date."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Can I export to a spreadsheet?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes. The CSV export has one row per person per session, with the date, the session's title if you gave it one, the person's name and their status. It opens in Excel, Numbers or Google Sheets."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Is it iPhone only?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes. Attendance Tracker is made for iPhone. There is no Android, web or desktop version."
+   }
+  }
+ ]
+}
 </script>
 <style>
 body{font-family:-apple-system,Helvetica,Arial,sans-serif;margin:0;color:#141b2e;background:#f3f5f9;line-height:1.65}
@@ -32,8 +121,9 @@ h2{color:#1f3a93;font-size:22px;margin-top:40px}
 .feature{margin:18px 0}
 .feature b{color:#1f3a93}
 a{color:#1f3a93}
-.faq p{margin:6px 0 18px}
-.faq b{color:#1f3a93}
+.faq h3{color:#1f3a93;font-size:17px;margin:22px 0 4px}
+.faq p{margin:0 0 6px}
+.who li{margin:6px 0}
 footer{margin-top:48px;padding-top:20px;border-top:1px solid #d9deea;color:#6b7590;font-size:14px}
 .badge{color:#e8a317;font-weight:600;letter-spacing:.4px;font-size:14px;text-transform:uppercase}
 </style>
@@ -55,17 +145,43 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid #d9deea;color:#6b75
 <div class="feature"><b>Attendance report PDF.</b> Summary per person plus the register grid by date, with a signature line, ready for the office, the league, or the board. CSV export for spreadsheets.</div>
 <div class="feature"><b>Private by design.</b> Rosters never leave your iPhone. No account, no cloud, no tracking. Optional Face ID lock.</div>
 
-<h2>Frequently asked questions</h2>
+<h2>Who uses it</h2>
+<ul class="who">
+<li><a href="teachers.html">Teachers</a>: roll for each class period, and a report for the office.</li>
+<li><a href="coaches.html">Coaches</a>: practice and game attendance for your team.</li>
+<li><a href="church.html">Sunday school and youth groups</a>: who came each week, room by room.</li>
+<li><a href="clubs.html">Clubs, scouts and volunteer groups</a>: a record of who came to each meeting.</li>
+</ul>
+
+<h2 id="questions">Questions and answers</h2>
 <div class="faq">
-<p><b>How do I take attendance for a class or team on my iPhone?</b><br>Add your roster once. Each session, tap Take attendance: everyone starts Present and you tap only the exceptions. It takes seconds and works offline.</p>
-<p><b>Can I export an attendance report?</b><br>Yes. The PDF has per-person totals and percentages plus the full register grid by date, with a signature line. CSV export is there for spreadsheets and portals.</p>
-<p><b>Does it work for sports teams, clubs, and church groups?</b><br>Yes. A group is anything with a roster.</p>
-<p><b>Is my roster private?</b><br>Everything stays on your iPhone. No account, no cloud, no tracking.</p>
+<h3>Who is Attendance Tracker for?</h3>
+<p>Anyone who keeps a roster and takes roll: teachers, coaches, Sunday school and youth group leaders, club and scout leaders, and people who run volunteer groups. The leader keeps the list on their own iPhone and marks each person present, absent, late or excused.</p>
+<h3>How does taking attendance work?</h3>
+<p>Add your roster once. Each time the group meets, tap Take attendance. Everyone starts as present, so you only tap the people who are absent, late or excused. Each tap is saved right away.</p>
+<h3>Can people check themselves in?</h3>
+<p>No. The app is for the person running the group, and only that person marks attendance. There is no self check-in, no sign-in kiosk and no time clock, and nothing is sent to the people on the roster.</p>
+<h3>What is free?</h3>
+<p>The app is free to download. Without paying you get one group and five roll-call sessions in total, with the roster, one-tap roll call and each person's totals in the app. The PDF report and CSV export are part of Pro.</p>
+<h3>What does Pro cost?</h3>
+<p>Pro is $4.99 a week after 3 days free, $29.99 a year, or $59.99 once for lifetime access. Pro adds unlimited groups and sessions, the PDF report, CSV export and a Face ID lock. Subscriptions renew automatically until you cancel them in your Apple ID settings. Prices are in US dollars and can differ by country.</p>
+<h3>Do I need an account?</h3>
+<p>No. There is no sign-up and no login. Open the app and add your first group.</p>
+<h3>Does it work offline?</h3>
+<p>Yes. The roster, roll call and reports all work with no signal, so it is fine in a gym, on a field or in a church basement. Only buying or restoring Pro needs a connection.</p>
+<h3>Where is my data stored?</h3>
+<p>Only on your iPhone. Rosters and attendance are not uploaded or synced anywhere, and the app has no ads, analytics or tracking. Because there is no cloud copy, export the PDF or CSV when you want a copy somewhere else. You can also lock the app with Face ID.</p>
+<h3>What is in the PDF report?</h3>
+<p>One report per group, on US letter pages turned sideways. It shows the group name, your school or organization if you add it, the date range and the date it was made. Then come the number of sessions, the number of people and the average attendance, and a table with each person's present, late, absent and excused counts and their attendance percentage. After that is the full register: names down the side, dates across the top and P, L, A or E in each box. It ends with a signature line with your name and a line for the date.</p>
+<h3>Can I export to a spreadsheet?</h3>
+<p>Yes. The CSV export has one row per person per session, with the date, the session's title if you gave it one, the person's name and their status. It opens in Excel, Numbers or Google Sheets.</p>
+<h3>Is it iPhone only?</h3>
+<p>Yes. Attendance Tracker is made for iPhone. There is no Android, web or desktop version.</p>
 </div>
 
 <footer>
 <p><a href="privacy.html">Privacy Policy</a> · <a href="support.html">Support</a> · <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Terms of Use (EULA)</a></p>
-<p>Attendance Tracker Pro is offered as a weekly subscription ($4.99/week after a 3-day free trial), a yearly subscription ($29.99/year after a 7-day free trial), or a one-time lifetime purchase ($59.99). Prices in USD; local pricing may vary.</p>
+<p>Attendance Tracker Pro is offered as a weekly subscription ($4.99/week after a 3-day free trial), a yearly subscription ($29.99/year), or a one-time lifetime purchase ($59.99). Prices in USD; local pricing may vary.</p>
 </footer>
 </div>
 </body>
