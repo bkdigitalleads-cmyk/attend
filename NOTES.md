@@ -2,6 +2,37 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
+- 2026-12-19: 1.0.11 build 13 (this commit), on branch claude/attend-1.0.11 from main 85e84b1 (PR, not merged; merging starts the EAS build). A small release so the new store screenshots can go in.
+  - Version 1.0.11, ios.buildNumber 13, in app.json (the only place earlier versions were raised; package.json stays 1.0.0).
+  - PDF register header on every page (src/report.ts):
+    - The bug: the register grid's date row printed only at the top of the table. With 12 people and 15 days, the last two rows landed on page 2 with no dates; with 30 people, page 3 started with 9 rows and no dates. Seen while making the store screenshots.
+    - Why not just a thead: WebKit, which prints the PDF on iOS, does not repeat a table header on a new page (WebKit bugs 17205, 34218, 92344; Chromium does).
+    - The fix: the register is cut into tables of at most 20 people (REGISTER_ROWS), each with its own date header row, each kept whole on one page (page-break-inside and break-inside: avoid). The Register heading stays with the first table. The columns still split every 18 dates as before.
+    - What changes on paper: a register that does not fit under the summary now moves whole to the next page instead of splitting. The 12-person screenshot group now prints the summary on page 1 and the full register on page 2.
+    - Checked in Chromium print at 792 x 612: before and after sheets in docs/design/1.0.11/ (pdf-register-12-people.png, pdf-register-30-people.png). Every register page now starts with the date header.
+  - Free-trial wording, checked everywhere it appears:
+    - Upgrade screen (first-launch and opened later; the same component, including the report preview's "Hand in this report." version): already right. Each plan row uses its own plan's trial; the subtitle, button, "No payment now" and the legal line use the selected plan's. Today only the Weekly row says "3 days free, then $4.99/week". Not changed.
+    - First-launch screens: already right. The trial and reminder screens show only when the lead plan has a trial this Apple ID can get, and never in Free mode. Behaviour not changed; the rule moved into a shared function (below).
+    - Settings Pro card: right today (Yearly leads and has no trial, so the card says nothing about a trial), but wrong in Free mode. During a launch offer the upgrade screen leads with free Lifetime and the first-launch trial screens are skipped, yet the card still read Yearly's trial. On Oct 9 to 10, with Yearly's 7-day trial still on, it said "Starts with 7 days free". Fixed: Settings and the first-launch screens now take the lead plan from one function, trialLeadPackage in src/trial.ts, which returns nothing in Free mode. Before and after in docs/design/1.0.11/settings-trial-wording.png: identical today, no trial mention in launch-offer mode.
+    - The old "Starts with 3 days free" on the live screenshots came from 1.0.8, when Weekly led.
+  - store/metadata.md:
+    - What's New for 1.0.11 in en-US and es-MX.
+    - Header now says 1.0.11.
+    - Both App Review notes said the plan titles, lengths and prices are "repeated in Settings > Purchases & support". They are not: Settings repeats Restore Purchases and the Terms and Privacy links only. The notes now say exactly that.
+    - The rest of both notes was checked against the code and is still true: paywall on first launch, X after 3 seconds, trial wording only for eligible plans, the free limit of one group and five sessions, the one-tap question with Skip, Get Pro on the Groups screen, the test steps.
+  - Tests: npm test 68/68 (was 55).
+    - New tests/report.test.mjs covers the register tables.
+    - New tests/trial.test.mjs runs the real src/trial.ts with a fake RevenueCat (new tests/stubs/rnPurchases.mjs; tests/hooks.mjs and stubs/purchases.mjs extended).
+    - Mutation checks, each reverted afterwards: no row split (REGISTER_ROWS 1000) fails 2; no Free-mode guard in trialLeadPackage fails 1; the old Settings line fails 1.
+  - Checked:
+    - npx tsc --noEmit is clean.
+    - npx expo export -p ios bundles.
+    - No em dashes in changed files.
+  - Noticed, not changed:
+    - Store screenshot 2 (store/screenshots/*/02-report-pdf.png) shows page 1 with the register and the top of page 2 with two rows and no dates, which is the 1.0.10 layout. With 1.0.11 the same group prints the register whole on page 2. The screenshot is still a real 1.0.10 PDF, but it no longer matches 1.0.11. It can be re-rendered from store/screenshots/render/ if wanted.
+    - The summary table (page 1) also has no repeating header: with more than about 24 people it continues on the next page without its column names (seen in the 30-person render). The same kind of fix would work there.
+    - expo-print on iOS may ignore the CSS @page margin (Expo documents a margins option for iOS). All renders here use Chromium, which honours it. Worth a look at a real PDF from the TestFlight build: margins, and that each register table stays on one page.
+    - The upgrade screen picks its lead plan with its own expression (free Lifetime, Yearly, Weekly, Lifetime, first package). It agrees with trialLeadPackage for every offering this app has. It was left as it is to keep the change small.
 - 2026-12-19: store screenshots, PRO tag on 2 and 5 (6a07ad6), same branch and PR (not merged, store files only, no build).
   - Why: screenshots 2 (report PDF) and 5 (totals and CSV export) show Pro features. Apple asks that screenshots make clear what needs a purchase, and Brian chose to add a tag.
   - What: a small PRO tag above the headline on 2 and 5, drawn like the app's own ProBadge (amber #F2B544 on the soft amber #33301F, bold, uppercase). Still no price or trial wording. The tag sits in the top margin, so the headlines and phones line up with the other four: every phone frame starts at the same height (635 px at 1320 wide).

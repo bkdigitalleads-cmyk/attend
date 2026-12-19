@@ -7,14 +7,15 @@ const STUB = new URL('./stubs/native.mjs', import.meta.url).href;
 const FAKES = {
   '@react-native-async-storage/async-storage': new URL('./stubs/storage.mjs', import.meta.url).href,
   'expo-store-review': new URL('./stubs/storeReview.mjs', import.meta.url).href,
+  'react-native-purchases': new URL('./stubs/rnPurchases.mjs', import.meta.url).href,
 };
 const PURCHASES_FAKE = new URL('./stubs/purchases.mjs', import.meta.url).href;
 
 export async function resolve(specifier, context, next) {
   if (STUBBED.has(specifier)) return { url: STUB, shortCircuit: true };
   if (FAKES[specifier]) return { url: FAKES[specifier], shortCircuit: true };
-  // reviews.ts asks purchases.ts for the offering; the real one needs RevenueCat.
-  if (specifier === './purchases' && context.parentURL && new URL(context.parentURL).pathname.endsWith('/src/reviews.ts')) {
+  // reviews.ts and trial.ts ask purchases.ts for the offering and billing; the real one needs RevenueCat.
+  if (specifier === './purchases' && context.parentURL && /\/src\/(reviews|trial)\.ts$/.test(new URL(context.parentURL).pathname)) {
     return { url: PURCHASES_FAKE, shortCircuit: true };
   }
   if ((specifier.startsWith('./') || specifier.startsWith('../')) && context.parentURL && !/\.[cm]?[jt]sx?$/.test(specifier)) {

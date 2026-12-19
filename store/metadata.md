@@ -1,4 +1,4 @@
-# Attendance Tracker: Check In, App Store metadata (current for 1.0.10)
+# Attendance Tracker: Check In, App Store metadata (current for 1.0.11)
 
 ## Identity
 - **App name (28/30):** `Attendance Tracker: Check In`
@@ -87,7 +87,12 @@ Privacy Policy: https://bkdigitalleads-cmyk.github.io/attend/privacy.html
 ## Promotional text (<=170)
 Take roll in one tap: everyone starts present, tap only the exceptions. Export the attendance report as PDF or CSV. Offline, no account.
 
-## What's New (1.0.10) (draft)
+## What's New (1.0.11)
+**en-US:** On the PDF report, every page of the register now has its own row of dates, so longer lists are easier to read. Also small fixes.
+
+**es-MX:** En el reporte PDF, cada página del registro ahora tiene su propia fila de fechas, así las listas largas se leen mejor. También incluye pequeñas correcciones.
+
+## What's New (1.0.10)
 Taking attendance is easier to find. Each group on the home screen now has its own Take attendance button, and the button also shows on the People tab once you have added someone. A roll call ends with a Save attendance button and then shows how many were present. The report lists each person's totals in plain words, Settings has a Rate this app link, and the icons are new.
 
 ## What's New (1.0.9)
@@ -125,14 +130,14 @@ Every line matches what 1.0.10 does: new days start with everyone Present (inser
 - ONE subscription group "Attend Pro" with group-level localization set immediately
 
 ## App Review Notes (paste into ASC)
-The paywall opens on first launch. Each plan row shows its price. A plan that has a free trial the Apple ID can still get also states the trial length and the price after it; today that is only Weekly ("3 days free, then $4.99/week"). Yearly has no trial. The subscription titles, lengths, prices and functional Terms of Use (EULA) and Privacy Policy links are pinned at the bottom of the paywall, visible without scrolling, and repeated in Settings > Purchases & support. Restore Purchases is on the paywall and in Settings. No account is needed; all data is stored on-device. To test: close the paywall with the X, answer or skip the one-tap question, add a group, add a few names under People, then Take attendance today.
+The paywall opens on first launch. Each plan row shows its price. A plan that has a free trial the Apple ID can still get also states the trial length and the price after it; today that is only Weekly ("3 days free, then $4.99/week"). Yearly has no trial. The subscription titles, lengths, prices and functional Terms of Use (EULA) and Privacy Policy links are pinned at the bottom of the paywall, visible without scrolling. Settings > Purchases & support repeats Restore Purchases and the Terms of Use (EULA) and Privacy Policy links. No account is needed; all data is stored on-device. To test: close the paywall with the X, answer or skip the one-tap question, add a group, add a few names under People, then Take attendance today.
 
 ## App Review Notes, first launch (written for 1.0.5, updated for 1.0.10)
 A short first-launch introduction: three screens explain what the app does, then the paywall opens. Two more screens can come between them, but only when the lead plan on the paywall (Yearly) has a free trial and the Apple ID can still get it: one offers the trial, and one asks for notification permission so the app can send a single reminder 1 day before the trial ends. Yearly has no free trial at the moment, so these two screens do not appear and no notification permission is asked for; the paywall opens straight after the three introduction screens.
 
 The close button (X) at the top right of the first-launch paywall appears after 3 seconds. Tap it to continue without buying. The app is fully usable for free, with no time limit, up to the free limit of one group and five roll-call sessions. Pro adds unlimited groups and sessions, the PDF and CSV attendance report, and Face ID lock.
 
-Each plan row shows its price. The free-trial length is shown only when the Apple ID is eligible for the trial. The subscription titles, lengths, prices and working Terms of Use (EULA) and Privacy Policy links sit at the bottom of the paywall, visible without scrolling, and again in Settings > Purchases & support. Restore Purchases is on the paywall and in Settings. The reminder, when those screens apply, is a local notification scheduled on the device only after a free trial starts; nothing is sent from a server. No account is needed and all data stays on the device.
+Each plan row shows its price. The free-trial length is shown only when the Apple ID is eligible for the trial. The subscription titles, lengths, prices and working Terms of Use (EULA) and Privacy Policy links sit at the bottom of the paywall, visible without scrolling. Settings > Purchases & support repeats Restore Purchases and the Terms of Use (EULA) and Privacy Policy links. The reminder, when those screens apply, is a local notification scheduled on the device only after a free trial starts; nothing is sent from a server. No account is needed and all data stays on the device.
 
 To test: tap Continue through the introduction, close the paywall with the X after 3 seconds, answer or skip the one-tap question, add a group, add a few names under People, then tap Take attendance today. The Get Pro button on the Groups screen opens the paywall again.
 

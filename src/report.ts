@@ -31,6 +31,13 @@ async function loadSettings(): Promise<Settings> {
   return { ...DEFAULTS };
 }
 
+/**
+ * People per register table. With a header row and the Register heading this is
+ * about 480 px, inside one landscape letter page (612 pt less margins), so a table
+ * can always be moved whole to the next page.
+ */
+export const REGISTER_ROWS = 20;
+
 function shortDate(iso: string): string {
   const [, m, d] = iso.split('-').map(Number);
   return `${m}/${d}`;
@@ -61,28 +68,40 @@ export function buildReportHtml(rep: GroupReport, settings: Settings): string {
     )
     .join('');
 
-  // Register grid, chunked so wide groups still fit on landscape letter.
+  // Register grid, chunked so wide groups still fit on landscape letter: at most
+  // PER_PAGE dates across and REGISTER_ROWS people down per table. Every table has
+  // its own header row and is kept whole on one page (.block), so a page never
+  // starts with rows and no dates. WebKit, which prints the PDF on iOS, does not
+  // repeat a table header on a new page by itself.
   const PER_PAGE = 18;
   const chunks: typeof rep.sessions[] = [];
   for (let i = 0; i < rep.sessions.length; i += PER_PAGE) {
     chunks.push(rep.sessions.slice(i, i + PER_PAGE));
   }
+  const rowChunks: typeof rep.totals[] = [];
+  for (let i = 0; i < Math.max(rep.totals.length, 1); i += REGISTER_ROWS) {
+    rowChunks.push(rep.totals.slice(i, i + REGISTER_ROWS));
+  }
   const grids = chunks
-    .map((sess) => {
+    .flatMap((sess) => {
       const head = sess.map((s) => `<th class="d">${shortDate(s.date)}</th>`).join('');
-      const body = rep.totals
-        .map((t) => {
-          const cells = sess
-            .map((s) => {
-              const st = rep.marks[s.id]?.[t.person.id];
-              return `<td class="c ${st ?? 'none'}">${st ? STATUS_SHORT[st] : '·'}</td>`;
-            })
-            .join('');
-          return `<tr><td class="n">${esc(t.person.name)}</td>${cells}</tr>`;
-        })
-        .join('');
-      return `<table class="grid"><tr><th class="n">Name</th>${head}</tr>${body}</table>`;
+      return rowChunks.map((rows) => {
+        const body = rows
+          .map((t) => {
+            const cells = sess
+              .map((s) => {
+                const st = rep.marks[s.id]?.[t.person.id];
+                return `<td class="c ${st ?? 'none'}">${st ? STATUS_SHORT[st] : '·'}</td>`;
+              })
+              .join('');
+            return `<tr><td class="n">${esc(t.person.name)}</td>${cells}</tr>`;
+          })
+          .join('');
+        return `<table class="grid"><thead><tr><th class="n">Name</th>${head}</tr></thead><tbody>${body}</tbody></table>`;
+      });
     })
+    // The Register heading stays on the page of the first table.
+    .map((table, i) => `<div class="block">${i === 0 ? '<h2>Register</h2>' : ''}${table}</div>`)
     .join('');
 
   return `<!DOCTYPE html>
@@ -102,6 +121,7 @@ export function buildReportHtml(rep: GroupReport, settings: Settings): string {
   td.num, th.num { text-align: right; white-space: nowrap; }
   .inactive { color: #8b94ab; font-size: 10px; }
   h2 { font-size: 13px; margin: 18px 0 2px; color: #1f3a93; }
+  .block { page-break-inside: avoid; break-inside: avoid; }
   .grid { page-break-inside: auto; }
   .grid th.d, .grid td.c { text-align: center; width: 34px; font-size: 10px; padding: 4px 2px; }
   .grid td.n, .grid th.n { width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -127,7 +147,7 @@ export function buildReportHtml(rep: GroupReport, settings: Settings): string {
     <tr><th>Name</th><th class="num">Present</th><th class="num">Late</th><th class="num">Absent</th><th class="num">Excused</th><th class="num">Attendance</th></tr>
     ${summaryRows}
   </table>
-  ${rep.sessions.length > 0 ? `<h2>Register</h2>${grids}<div class="legend">P present · L late · A absent · E excused · dot means not marked</div>` : ''}
+  ${rep.sessions.length > 0 ? `${grids}<div class="legend">P present · L late · A absent · E excused · dot means not marked</div>` : ''}
   <div class="sig">
     <div>${settings.leaderName ? esc(settings.leaderName) + ', ' : ''}Teacher / coach signature</div>
     <div>Date</div>
