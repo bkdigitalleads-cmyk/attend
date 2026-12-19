@@ -1,0 +1,44 @@
+// ---- store screenshot data (window.__STORE): four groups, believable marks ----
+function datesBetween(from: string, to: string, weekdays: number[], skip: string[] = []): string[] {
+  const out: string[] = [];
+  const [y, m, d] = from.split('-').map(Number);
+  for (let dt = new Date(y, m - 1, d); ; dt.setDate(dt.getDate() + 1)) {
+    const p = (n: number) => String(n).padStart(2, '0');
+    const iso = `${dt.getFullYear()}-${p(dt.getMonth() + 1)}-${p(dt.getDate())}`;
+    if (iso > to) break;
+    if (weekdays.includes(dt.getDay()) && !skip.includes(iso)) out.push(iso);
+  }
+  return out;
+}
+function seedStore(cfg: any) {
+  let rnd = 20261215;
+  const r = () => { rnd = (rnd * 1103515245 + 12345) % 2147483648; return rnd / 2147483648; };
+  const thanksgiving = ['2026-11-26', '2026-11-27'];
+  const all = [
+    { name: 'Period 3 Biology', detail: 'Room 214', people: ['Ava Johnson','Liam Chen','Sofia Martinez','Noah Williams','Mia Patel','Ethan Brown','Isabella Nguyen','Lucas Garcia','Amelia Davis','Mason Lee','Harper Wilson','Elijah Thompson'],
+      dates: datesBetween('2026-11-09', '2026-12-14', [1, 3, 5], thanksgiving) },
+    { name: 'Varsity Soccer', detail: 'Girls, fall season', people: ['Aaliyah Brooks','Chloe Kim','Grace Okafor','Hannah Schmidt','Jasmine Ortiz','Kayla Reed','Lily Thompson','Madison Clark','Maya Singh','Natalie Ruiz','Olivia Park','Riley Evans','Savannah Price','Sophie Turner','Zoe Mitchell','Avery Hughes'],
+      dates: datesBetween('2026-11-10', '2026-12-15', [2, 4], thanksgiving) },
+    { name: 'Chess Club', detail: 'Wednesdays after school', people: ['Arjun Rao','Ben Carter','Daniel Kim','Emma Lopez','Felix Wagner','Gabriel Silva','Leo Martin','Nora Ahmed','Owen Fisher'],
+      dates: datesBetween('2026-10-14', '2026-12-09', [3], thanksgiving) },
+    { name: 'Sunday School', detail: 'Grades 3 to 5', people: ['Caleb Ross','Eli Morgan','Isaac Bell','Josiah Ward','Lydia Grant','Micah Foster','Naomi Hayes','Ruth Coleman','Samuel Price','Abigail Reed','Hope Simmons'],
+      dates: datesBetween('2026-10-18', '2026-12-13', [0]) },
+  ];
+  const chosen = cfg.groups ? all.filter((g) => cfg.groups.includes(g.name)) : all;
+  chosen.forEach((g, gi) => {
+    const gid = gi + 1;
+    groups.push({ id: gid, name: g.name, detail: g.detail, createdAt: gi });
+    const ids: number[] = [];
+    for (const name of g.people) { const id = ++seq; ids.push(id); people.push({ id, groupId: gid, name, note: '', active: true, sortKey: 0 }); }
+    for (const date of g.dates) {
+      const sid = ++seq;
+      sessions.push({ id: sid, groupId: gid, date, title: '', note: '', createdAt: 0 });
+      ids.forEach((pid, i) => {
+        const x = r();
+        const st: Status = x < 0.86 ? 'present' : x < 0.92 ? 'late' : x < 0.97 ? 'absent' : 'excused';
+        marks.push({ sessionId: sid, personId: pid, status: st, note: '' });
+      });
+    }
+  });
+  for (const e of cfg.emptyGroups ?? []) groups.push({ id: ++seq, name: e.name, detail: e.detail ?? '', createdAt: 99 });
+}
