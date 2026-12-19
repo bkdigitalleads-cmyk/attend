@@ -102,6 +102,22 @@ Yearly is now the first plan on the upgrade screen, with small fixes.
 ## What's New (1.0)
 First release. Roster, one-tap roll call, per-person totals, PDF and CSV attendance report.
 
+## Screenshots (1.0.10 set, made Dec 19, 2026)
+Files: `store/screenshots/1320x2868/` (6.9 inch) and `store/screenshots/1290x2796/` (6.7 inch), the same six in each, plus `store/screenshots/contact-sheet.png`. They replace the four live ones, which still show 1.0.8 (Done and Delete at the top of the roll, the Sessions tab, emoji tab icons, the old report, and "Starts with 3 days free" on the Settings card). Upload in this order.
+
+Plan: the first three carry the message on their own (fast roll call, the report offices want, any kind of group); 4 to 6 answer the next questions (getting the roster in, what you can see and export, privacy). Dark mode with the amber accent, the app's own look. Every screen is the real 1.0.10 screen with sample data: Period 3 Biology, 12 people, 15 class days from Nov 9 to Dec 14 (Mon, Wed, Fri, Thanksgiving week off), plus Varsity Soccer, Chess Club and Sunday School on the home screen. No price, trial or plan wording in any image. Screenshots 2 and 5 carry a small PRO tag above the headline, drawn like the app's own PRO badge (amber on the soft amber fill), because the PDF report and CSV export need Pro; Apple asks that screenshots make clear which features need a purchase.
+
+| # | File | Headline | Line under it | Screen |
+|---|---|---|---|---|
+| 1 | 01-roll-call.png | Take attendance in seconds | Everyone starts present. Tap only who is absent, late or excused. | Roll call for Wed, Dec 16: 10 present, 1 absent, 1 late, Save attendance at the bottom |
+| 2 | 02-report-pdf.png | The report your office asks for | A PDF with each person's totals, the full register and a signature line. | Page 1 of the real PDF and the top of page 2 (last rows, legend, signature line); label "Period 3 Biology · 12 people · 15 days" |
+| 3 | 03-groups.png | Classes, teams and clubs | Every group gets its own Take attendance button. | Groups home with four groups, each with Take attendance |
+| 4 | 04-paste-roster.png | Paste your whole roster | One name per line or separated by commas. Everyone is added at once. | Paste roster sheet with 12 names pasted |
+| 5 | 05-totals-csv.png | Totals for every person | See each record at a glance, or export a CSV for your spreadsheet. | Report tab: 15 sessions, 12 people, 93% average, Create PDF, Export CSV, By person |
+| 6 | 06-private.png | Private. No account. | Rosters and attendance never leave your iPhone. | Settings: On the report, Face ID lock, Privacy & data ("No account, no cloud, no tracking") |
+
+Every line matches what 1.0.10 does: new days start with everyone Present (insertSession), paste splits on new lines, commas and semicolons (parseRosterNames), the PDF content is buildReportHtml's, and the privacy line is the Settings text. The PDF report and CSV export (2 and 5) are Pro features: the PRO tag on those two images and the description both say so.
+
 ## Pricing (RevenueCat: entitlement `pro`, offering `default`)
 - `attend_pro_yearly`: auto-renewing, **$29.99/year**, no free trial (the 7-day trial was removed in App Store Connect in Dec 2026), $rc_annual (primary since 1.0.6: listed first, preselected, BEST VALUE tag)
 - `attend_pro_weekly`: auto-renewing, **$4.99/week**, 3 days free, $rc_weekly (primary until 1.0.5)

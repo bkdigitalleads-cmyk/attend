@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; background: #0D1430; }
+  * { box-sizing: border-box; font-family: Inter, sans-serif; }
+  #c { position: relative; width: 1320px; overflow: hidden; transform-origin: 0 0;
+       background: radial-gradient(1100px 900px at 50% 30%, rgba(242,181,68,.20), rgba(242,181,68,0) 70%), linear-gradient(180deg, #1B2A5E 0%, #111A3A 45%, #0B1129 100%); }
+  .head { position: absolute; left: 0; right: 0; top: 0; padding: 150px 96px 0; text-align: center; }
+  h1 { margin: 0; color: #FFFFFF; font-weight: 800; font-size: 112px; line-height: 1.06; letter-spacing: -2.5px; }
+  h1 em { font-style: normal; color: #F2B544; }
+  p.sub { text-wrap: balance; margin: 36px auto 0; max-width: 1060px; color: #C4CBE0; font-weight: 500; font-size: 46px; line-height: 1.32; }
+  .phone { position: absolute; left: 50%; width: 944px; margin-left: -472px; border-radius: 148px; background: #04060C; padding: 22px;
+           box-shadow: 0 0 0 4px #2A3352, 0 60px 120px rgba(0,0,0,.55); }
+  .screen { position: relative; width: 900px; height: 1955px; border-radius: 126px; overflow: hidden; background: #0E1428; }
+  .screen img { display: block; width: 900px; height: 1955px; }
+  .island { position: absolute; top: 24px; left: 50%; width: 256px; height: 74px; margin-left: -128px; border-radius: 37px; background: #000; }
+  .sb { position: absolute; top: 0; left: 0; right: 0; height: 122px; display: flex; align-items: center; justify-content: space-between; padding: 0 88px 0 118px; color: #fff; }
+  .sb .t { font-weight: 600; font-size: 38px; letter-spacing: -.3px; }
+  .sb svg { display: block; }
+  .pages { position: absolute; left: 0; right: 0; }
+  .page { position: absolute; left: 50%; width: 1250px; margin-left: -625px; background: #fff; border-radius: 10px; box-shadow: 0 50px 110px rgba(0,0,0,.5), 0 0 0 1px rgba(0,0,0,.1); overflow: hidden; }
+  .page img { display: block; width: 100%; }
+  .pro { display: inline-block; margin: 0 0 30px; padding: 10px 24px; border-radius: 16px; background: #33301F; color: #F2B544; font-weight: 700; font-size: 40px; letter-spacing: 3px; line-height: 1.2; }
+  .tag { position: absolute; left: 50%; transform: translateX(-50%); padding: 18px 34px; border-radius: 999px; background: rgba(242,181,68,.14); color: #F2B544; font-weight: 600; font-size: 36px; white-space: nowrap; border: 2px solid rgba(242,181,68,.35); }
+</style></head>
+<body><div id="c"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const W = +q.get('w'), H = +q.get('h'), N = +q.get('n');
+const RAW = q.get('raw');
+const S = [
+  null,
+  { h: 'Take attendance<br><em>in seconds</em>', sub: 'Everyone starts present. Tap only who is absent, late or excused.', img: 'roll' },
+  { h: 'The report your<br><em>office asks for</em>', sub: 'A PDF with each person\'s totals, the full register and a signature line.', pdf: true, pro: true },
+  { h: 'Classes, teams<br><em>and clubs</em>', sub: 'Every group gets its own Take attendance button.', img: 'home' },
+  { h: 'Paste your<br><em>whole roster</em>', sub: 'One name per line or separated by commas. Everyone is added at once.', sheet: 'paste', under: 'people-empty' },
+  { h: 'Totals for<br><em>every person</em>', sub: 'See each record at a glance, or export a CSV for your spreadsheet.', img: 'report-top', pro: true },
+  { h: 'Private.<br><em>No account.</em>', sub: 'Rosters and attendance never leave your iPhone.', img: 'settings' },
+];
+const s = S[N];
+const z = W / 1320, CH = H / z;
+const c = document.getElementById('c');
+c.style.height = CH + 'px'; c.style.zoom = z;
+const statusBar = `<div class="sb"><span class="t">9:41</span><span style="display:flex;gap:14px;align-items:center">
+  <svg width="40" height="26" viewBox="0 0 40 26"><rect x="0" y="17" width="7" height="9" rx="2" fill="#fff"/><rect x="11" y="12" width="7" height="14" rx="2" fill="#fff"/><rect x="22" y="6" width="7" height="20" rx="2" fill="#fff"/><rect x="33" y="0" width="7" height="26" rx="2" fill="#fff"/></svg>
+  <svg width="36" height="26" viewBox="0 0 36 26"><path d="M18 26 L12 19.5 A9 9 0 0 1 24 19.5 Z" fill="#fff"/><path d="M6.5 13.5 A16 16 0 0 1 29.5 13.5 L26.5 16.6 A12 12 0 0 0 9.5 16.6 Z" fill="#fff"/><path d="M1 7.6 A24 24 0 0 1 35 7.6 L32 10.7 A20 20 0 0 0 4 10.7 Z" fill="#fff"/></svg>
+  <svg width="58" height="27" viewBox="0 0 58 27"><rect x="1.5" y="1.5" width="49" height="24" rx="7" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/><rect x="5" y="5" width="42" height="17" rx="4" fill="#fff"/><rect x="53.5" y="9" width="3.5" height="9" rx="1.5" fill="#fff" fill-opacity=".45"/></svg></span></div>`;
+let html = `<div class="head" style="${s.pro ? 'padding-top:52px' : ''}">${s.pro ? '<div class="pro">PRO</div>' : ''}<h1>${s.h}</h1><p class="sub">${s.sub}</p></div>`;
+if (s.sheet) {
+  const k = 900 / 440;
+  html += `<div class="phone" id="ph"><div class="screen" style="background:#000">
+    <img src="${RAW}/${s.under}.png" style="position:absolute;top:${12 * k}px;left:${440 * k * 0.04}px;width:${900 * 0.92}px;height:${1955 * 0.92}px;border-radius:${38 * k}px;filter:brightness(.5)">
+    <img src="${RAW}/${s.sheet}.png" style="position:absolute;top:${69 * k}px;left:0;width:900px;height:${(956 - 69) * k}px;border-radius:${38 * k}px ${38 * k}px 0 0">
+    <div style="position:absolute;bottom:${8 * k}px;left:50%;width:${150 * k}px;height:${5 * k}px;margin-left:-${75 * k}px;border-radius:${3 * k}px;background:#eceff7"></div>
+    ${statusBar}<div class="island"></div></div></div>`;
+} else if (s.img) {
+  html += `<div class="phone" id="ph"><div class="screen"><img src="${RAW}/${s.img}.png">${statusBar}<div class="island"></div></div></div>`;
+} else {
+  html += `<div class="pages" id="pg">
+    <div class="page" style="top:0;transform:rotate(-1.4deg)"><img src="${RAW}/pdfpage-1.png"></div>
+    <div class="page" style="top:1010px;height:330px;border-radius:10px 10px 0 0;transform:rotate(1.2deg) translateX(14px);clip-path:polygon(0 0,100% 0,100.00% 100%,97.50% calc(100% - 16px),95.00% 100%,92.50% calc(100% - 16px),90.00% 100%,87.50% calc(100% - 16px),85.00% 100%,82.50% calc(100% - 16px),80.00% 100%,77.50% calc(100% - 16px),75.00% 100%,72.50% calc(100% - 16px),70.00% 100%,67.50% calc(100% - 16px),65.00% 100%,62.50% calc(100% - 16px),60.00% 100%,57.50% calc(100% - 16px),55.00% 100%,52.50% calc(100% - 16px),50.00% 100%,47.50% calc(100% - 16px),45.00% 100%,42.50% calc(100% - 16px),40.00% 100%,37.50% calc(100% - 16px),35.00% 100%,32.50% calc(100% - 16px),30.00% 100%,27.50% calc(100% - 16px),25.00% 100%,22.50% calc(100% - 16px),20.00% 100%,17.50% calc(100% - 16px),15.00% 100%,12.50% calc(100% - 16px),10.00% 100%,7.50% calc(100% - 16px),5.00% 100%,2.50% calc(100% - 16px),0.00% 100%)"><img src="${RAW}/pdfpage-2.png"></div>
+  </div><div class="tag" id="tg">Period 3 Biology &middot; 12 people &middot; 15 days</div>`;
+}
+c.innerHTML = html;
+// vertical layout: phone or pages sit under the text block and stay inside the canvas
+requestAnimationFrame(() => {
+  const head = c.querySelector('.head').getBoundingClientRect().bottom / z;
+  const ph = document.getElementById('ph');
+  if (ph) {
+    const top = head + 90; ph.style.top = top + 'px';
+    window.__fit = top + 1999 <= CH - 60 ? 'fits' : 'TOO TALL ' + (top + 1999) + ' > ' + CH;
+  } else {
+    const block = 1010 + 330 + 70 + 80; // pages, gap, tag
+    const top = head + Math.max(70, (CH - head - block) / 2);
+    document.getElementById('pg').style.top = top + 'px';
+    document.getElementById('tg').style.top = (top + 1010 + 330 + 70) + 'px';
+    window.__fit = top + block <= CH - 60 ? 'fits' : 'TOO TALL';
+  }
+  document.title = 'ready';
+});
+</script></body></html>

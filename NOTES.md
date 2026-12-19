@@ -2,6 +2,39 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
+- 2026-12-19: store screenshots, PRO tag on 2 and 5 (6a07ad6), same branch and PR (not merged, store files only, no build).
+  - Why: screenshots 2 (report PDF) and 5 (totals and CSV export) show Pro features. Apple asks that screenshots make clear what needs a purchase, and Brian chose to add a tag.
+  - What: a small PRO tag above the headline on 2 and 5, drawn like the app's own ProBadge (amber #F2B544 on the soft amber #33301F, bold, uppercase). Still no price or trial wording. The tag sits in the top margin, so the headlines and phones line up with the other four: every phone frame starts at the same height (635 px at 1320 wide).
+  - Files changed: 02-report-pdf.png and 05-totals-csv.png in both sizes, contact-sheet.png, render/compose.html, and store/metadata.md (Screenshots section). The other images are unchanged; a re-render of 03 differed only by rendering noise (about 1,000 pixels), so the committed file was kept.
+  - Checked: sizes exact (1320 x 2868, 1290 x 2796), RGB with no alpha, all four tagged images looked at, no em dashes. Only store/ and NOTES.md changed.
+  - The "Screenshots 2 and 5 show Pro features" item under Noticed in the entry below is now done.
+- 2026-12-19: store screenshots for 1.0.10 (c982a2a), store files only, on branch claude/attend-screenshots from main 713081f (PR, not merged). No app code and no version or build number change. Nothing on an EAS workflow path changed, so merging does not start a build.
+  - Why: the four live screenshots still show 1.0.8 (Done and Delete at the top of the roll, a Sessions (1) tab, emoji tab icons, the old report, and a Settings card saying "Starts with 3 days free" though Yearly has no trial).
+  - Made: six images in two sizes, store/screenshots/1320x2868/ and store/screenshots/1290x2796/, plus store/screenshots/contact-sheet.png. The order, headlines and lines under them are in store/metadata.md (new Screenshots section):
+    1. roll call with Save attendance
+    2. the report PDF itself
+    3. home with four groups and Take attendance
+    4. pasting a whole roster
+    5. per-person totals and Export CSV
+    6. private, no account
+  - Look: dark mode with amber, navy background like the icon, Inter headlines, no price, trial or plan wording.
+  - How it was rendered (scripts in store/screenshots/render/, see its README):
+    - App screens: the web export of the real 1.0.10 components (the same mocked harness used for docs/design/first-run-1.0.10), in Chromium at 440 x 956 pt, 3x, dark, Pro, with the clock fixed at Wed Dec 16 2026 9:41.
+    - Sample data: Period 3 Biology with 12 people and 15 class days (Nov 9 to Dec 14, Mon, Wed, Fri, Thanksgiving week off), plus Varsity Soccer (16), Chess Club (9) and Sunday School (11). Marks are about 86% present, then late, absent and excused, from a fixed seed. People are sorted by name as in the app.
+    - PDF: the app's own buildReportHtml (src/report.ts) on the same data, printed at 792 x 612 pt like expo-print, then rasterized at 300 dpi.
+    - The status bar, phone frame and iOS sheet look (screen 4) are drawn around the real screens.
+  - Checked:
+    - Every file is exactly 1320 x 2868 or 1290 x 2796, RGB with no alpha channel (App Store Connect refuses alpha).
+    - Each image and the contact sheet were looked at, at full size and small.
+    - Headlines and lines were checked against the code: new days start with everyone Present (insertSession), paste splits on new lines, commas and semicolons (parseRosterNames), the PDF content and the privacy line are the app's own text.
+    - No em dashes in any changed file.
+    - Only store/ and NOTES.md changed. npx tsc --noEmit is clean and npm test passes 55/55 (the render seed is kept as store-seed.ts.txt so the app type check does not pick it up).
+  - Noticed, not changed:
+    - The PDF register grid has no repeating header row. With 12 people and 15 days, the last two rows (Noah Williams, Sofia Martinez) land on page 2 without the date header. Seen in Chromium's print; worth checking with a real PDF from the phone. A thead in src/report.ts would fix it.
+    - On the phone, the paste sheet opens with the keyboard up (autoFocus). Screenshot 4 shows it without the keyboard.
+    - Fonts and controls are web stand-ins: Inter for SF Pro, and the web Switch for the Face ID toggle. They are close to the phone but not identical.
+    - Screenshots 2 and 5 show Pro features (PDF, CSV). The description says Pro unlocks them. The images have no Pro label, as asked.
+    - App Store Connect's 6.9 inch slot takes both 1320 x 2868 and 1290 x 2796, so one set may be enough. A separate 6.5 inch set (1284 x 2778 or 1242 x 2688) was not made.
 - 2026-12-16: 1.0.10 build 12 (0d6ca86), roll call chip contrast, same branch and PR (not merged, no EAS run). Version and build number unchanged. Before this, main (4e33fcd, the website PR) was merged into the branch: the website files are identical to main, and NOTES.md keeps every entry, newest first.
   - Selected roll call chips (new src/chipColors.ts; src/screens/RollCall.tsx uses it). The rule: the letter is white when white is at least 4.5:1 on the chip; otherwise it uses the main button's dark ink (#141B2E). This replaces the Late-only fix in 526d28d.
     - Dark: all four now use the dark ink. Present 8.4:1 (white was 2.1), Absent 5.7 (3.0), Late 9.3 (1.8), Excused 5.9 (2.9).
