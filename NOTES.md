@@ -2,6 +2,12 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
+- 2026-12-19: store screenshots, PRO tag on 2 and 5 (this commit), same branch and PR (not merged, store files only, no build).
+  - Why: screenshots 2 (report PDF) and 5 (totals and CSV export) show Pro features. Apple asks that screenshots make clear what needs a purchase, and Brian chose to add a tag.
+  - What: a small PRO tag above the headline on 2 and 5, drawn like the app's own ProBadge (amber #F2B544 on the soft amber #33301F, bold, uppercase). Still no price or trial wording. The tag sits in the top margin, so the headlines and phones line up with the other four: every phone frame starts at the same height (635 px at 1320 wide).
+  - Files changed: 02-report-pdf.png and 05-totals-csv.png in both sizes, contact-sheet.png, render/compose.html, and store/metadata.md (Screenshots section). The other images are unchanged; a re-render of 03 differed only by rendering noise (about 1,000 pixels), so the committed file was kept.
+  - Checked: sizes exact (1320 x 2868, 1290 x 2796), RGB with no alpha, all four tagged images looked at, no em dashes. Only store/ and NOTES.md changed.
+  - The "Screenshots 2 and 5 show Pro features" item under Noticed in the entry below is now done.
 - 2026-12-19: store screenshots for 1.0.10 (c982a2a), store files only, on branch claude/attend-screenshots from main 713081f (PR, not merged). No app code and no version or build number change. Nothing on an EAS workflow path changed, so merging does not start a build.
   - Why: the four live screenshots still show 1.0.8 (Done and Delete at the top of the roll, a Sessions (1) tab, emoji tab icons, the old report, and a Settings card saying "Starts with 3 days free" though Yearly has no trial).
   - Made: six images in two sizes, store/screenshots/1320x2868/ and store/screenshots/1290x2796/, plus store/screenshots/contact-sheet.png. The order, headlines and lines under them are in store/metadata.md (new Screenshots section):
