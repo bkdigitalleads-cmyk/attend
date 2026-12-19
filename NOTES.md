@@ -2,7 +2,7 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
-- 2026-12-19: 1.0.11 build 13 (this commit), on branch claude/attend-1.0.11 from main 85e84b1 (PR, not merged; merging starts the EAS build). A small release so the new store screenshots can go in.
+- 2026-12-19: 1.0.11 build 13 (2325ec0), on branch claude/attend-1.0.11 from main 85e84b1 (PR, not merged; merging starts the EAS build). A small release so the new store screenshots can go in.
   - Version 1.0.11, ios.buildNumber 13, in app.json (the only place earlier versions were raised; package.json stays 1.0.0).
   - PDF register header on every page (src/report.ts):
     - The bug: the register grid's date row printed only at the top of the table. With 12 people and 15 days, the last two rows landed on page 2 with no dates; with 30 people, page 3 started with 9 rows and no dates. Seen while making the store screenshots.
