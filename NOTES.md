@@ -2,7 +2,7 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
-- 2026-12-19: store screenshots, PRO tag on 2 and 5 (this commit), same branch and PR (not merged, store files only, no build).
+- 2026-12-19: store screenshots, PRO tag on 2 and 5 (6a07ad6), same branch and PR (not merged, store files only, no build).
   - Why: screenshots 2 (report PDF) and 5 (totals and CSV export) show Pro features. Apple asks that screenshots make clear what needs a purchase, and Brian chose to add a tag.
   - What: a small PRO tag above the headline on 2 and 5, drawn like the app's own ProBadge (amber #F2B544 on the soft amber #33301F, bold, uppercase). Still no price or trial wording. The tag sits in the top margin, so the headlines and phones line up with the other four: every phone frame starts at the same height (635 px at 1320 wide).
   - Files changed: 02-report-pdf.png and 05-totals-csv.png in both sizes, contact-sheet.png, render/compose.html, and store/metadata.md (Screenshots section). The other images are unchanged; a re-render of 03 differed only by rendering noise (about 1,000 pixels), so the committed file was kept.
