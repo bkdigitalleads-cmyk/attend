@@ -2,6 +2,22 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
+- 2026-12-19: store screenshot 2 from the 1.0.11 PDF (this commit), same branch and PR (not merged; no app code in this commit).
+  - Why: screenshot 2 showed the 1.0.10 PDF, with the register on page 1 and two rows on page 2 without dates. 1.0.11 prints this group differently: per-person totals on page 1, the whole register with its date header on page 2.
+  - What:
+    - 02-report-pdf.png re-rendered in both sizes, with the same headline, line under it, PRO tag and label.
+    - The PDF comes from the 1.0.11 buildReportHtml on the same sample data (Period 3 Biology, 12 people, 15 days), printed at 792 x 612 pt and rasterized at 300 dpi as before.
+    - One image now shows both parts: page 1 with all 12 totals rows sits at the back, and page 2 is in front, over page 1's empty lower half. Page 2 shows the register with its date header, the legend and the signature line, and ends in a torn edge below the signature line.
+  - Also changed:
+    - contact-sheet.png is redone, and its heading now says 1.0.11.
+    - store/screenshots/render/compose.html and contact.py hold the new layout and heading.
+    - store/metadata.md Screenshots section: the row for 2 is updated, the section is renamed for 1.0.11, and a line says 1 and 3 to 6 are unchanged screens.
+  - The other ten images are unchanged.
+  - Checked:
+    - Both files are exact (1320 x 2868, 1290 x 2796) and RGB with no alpha.
+    - Looked at in full and in the contact sheet: all totals rows are visible, and page 2 does not cover any of them.
+    - No em dashes. Only store/ and NOTES.md changed in this commit.
+  - Closes "Store screenshot 2 shows the 1.0.10 layout" under Noticed in the 1.0.11 entry below.
 - 2026-12-19: 1.0.11 build 13 (2325ec0), on branch claude/attend-1.0.11 from main 85e84b1 (PR, not merged; merging starts the EAS build). A small release so the new store screenshots can go in.
   - Version 1.0.11, ios.buildNumber 13, in app.json (the only place earlier versions were raised; package.json stays 1.0.0).
   - PDF register header on every page (src/report.ts):

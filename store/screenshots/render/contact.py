@@ -10,7 +10,7 @@ im = Image.new('RGB', (W, H), '#0B1129')
 d = ImageDraw.Draw(im)
 bold = ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Bold.otf', 40)
 reg = ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Regular.otf', 26)
-d.text((PAD, PAD - 10), 'Attendance Tracker: Check In, App Store screenshots for 1.0.10 (6.9 inch, 1320 x 2868; 6.7 inch set identical at 1290 x 2796)', font=reg, fill='#C4CBE0')
+d.text((PAD, PAD - 10), 'Attendance Tracker: Check In, App Store screenshots for 1.0.11 (6.9 inch, 1320 x 2868; 6.7 inch set identical at 1290 x 2796)', font=reg, fill='#C4CBE0')
 for i, n in enumerate(names):
     x = PAD + i * (TW + GAP); y = PAD + 70
     t = Image.open(os.path.join(src, n)).convert('RGB').resize((TW, th), Image.LANCZOS)
