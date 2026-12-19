@@ -2,7 +2,7 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
-- 2026-12-19: store screenshot 2 from the 1.0.11 PDF (this commit), same branch and PR (not merged; no app code in this commit).
+- 2026-12-19: store screenshot 2 from the 1.0.11 PDF (b285bae), same branch and PR (not merged; no app code in this commit).
   - Why: screenshot 2 showed the 1.0.10 PDF, with the register on page 1 and two rows on page 2 without dates. 1.0.11 prints this group differently: per-person totals on page 1, the whole register with its date header on page 2.
   - What:
     - 02-report-pdf.png re-rendered in both sizes, with the same headline, line under it, PRO tag and label.
