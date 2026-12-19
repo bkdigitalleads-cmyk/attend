@@ -7,7 +7,7 @@ import { Card, SectionTitle, ProBadge } from '../components';
 import { useApp } from '../state';
 import { deleteAllData } from '../db';
 import { restorePurchases, isBillingAvailable, getOffering } from '../purchases';
-import { getTrialEligibleIds, trialLabel } from '../trial';
+import { getTrialEligibleIds, trialLabel, trialLeadPackage } from '../trial';
 import { cancelTrialReminder } from '../reminder';
 import { HINTS } from '../hints';
 import { HintLine, useHint } from '../feedback';
@@ -31,8 +31,8 @@ export default function SettingsScreen() {
     let live = true;
     (async () => {
       const off = await getOffering();
-      // Same lead plan as the paywall: Yearly, or Weekly when the offering has no Yearly.
-      const pkg = off?.annual ?? off?.weekly ?? undefined;
+      // Same lead plan as the paywall and the first-launch screens; none in Free mode.
+      const pkg = trialLeadPackage(off);
       const label = pkg ? trialLabel(pkg, await getTrialEligibleIds([pkg])) : null;
       if (live) setTrial(label);
     })();

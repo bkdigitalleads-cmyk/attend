@@ -2,7 +2,7 @@
  * Free-trial wording is shown only when RevenueCat says this Apple ID can
  * still get the trial. Someone who already used it sees the plain price.
  */
-import Purchases, { INTRO_ELIGIBILITY_STATUS, PurchasesPackage } from 'react-native-purchases';
+import Purchases, { INTRO_ELIGIBILITY_STATUS, type PurchasesOffering, type PurchasesPackage } from 'react-native-purchases';
 import { isBillingAvailable } from './purchases';
 
 /** Product ids among `pkgs` whose free trial this user can still get. Unknown counts as no. */
@@ -26,4 +26,16 @@ export function trialLabel(pkg: PurchasesPackage | undefined, eligible: Set<stri
   const n = intro.periodNumberOfUnits;
   const unit = intro.periodUnit.toLowerCase();
   return `${n} ${unit}${n === 1 ? '' : 's'} free`;
+}
+
+/**
+ * The plan whose free trial the Settings card and the first-launch trial screens
+ * may mention: the paywall's lead plan when that is a subscription (Yearly, or
+ * Weekly without Yearly). Null in Free mode, where the paywall leads with
+ * Lifetime at 0 and no trial should be mentioned, and without either plan.
+ */
+export function trialLeadPackage(off: PurchasesOffering | null | undefined): PurchasesPackage | null {
+  if (!off) return null;
+  if (off.lifetime && off.lifetime.product.price === 0) return null;
+  return off.annual ?? off.weekly ?? null;
 }

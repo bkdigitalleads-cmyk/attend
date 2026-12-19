@@ -1,4 +1,4 @@
-# Attendance Tracker: Check In, App Store metadata (current for 1.0.10)
+# Attendance Tracker: Check In, App Store metadata (current for 1.0.11)
 
 ## Identity
 - **App name (28/30):** `Attendance Tracker: Check In`
@@ -87,7 +87,12 @@ Privacy Policy: https://bkdigitalleads-cmyk.github.io/attend/privacy.html
 ## Promotional text (<=170)
 Take roll in one tap: everyone starts present, tap only the exceptions. Export the attendance report as PDF or CSV. Offline, no account.
 
-## What's New (1.0.10) (draft)
+## What's New (1.0.11)
+**en-US:** On the PDF report, every page of the register now has its own row of dates, so longer lists are easier to read. Also small fixes.
+
+**es-MX:** En el reporte PDF, cada página del registro ahora tiene su propia fila de fechas, así las listas largas se leen mejor. También incluye pequeñas correcciones.
+
+## What's New (1.0.10)
 Taking attendance is easier to find. Each group on the home screen now has its own Take attendance button, and the button also shows on the People tab once you have added someone. A roll call ends with a Save attendance button and then shows how many were present. The report lists each person's totals in plain words, Settings has a Rate this app link, and the icons are new.
 
 ## What's New (1.0.9)
@@ -102,7 +107,7 @@ Yearly is now the first plan on the upgrade screen, with small fixes.
 ## What's New (1.0)
 First release. Roster, one-tap roll call, per-person totals, PDF and CSV attendance report.
 
-## Screenshots (1.0.10 set, made Dec 19, 2026)
+## Screenshots (for 1.0.11, made Dec 19, 2026)
 Files: `store/screenshots/1320x2868/` (6.9 inch) and `store/screenshots/1290x2796/` (6.7 inch), the same six in each, plus `store/screenshots/contact-sheet.png`. They replace the four live ones, which still show 1.0.8 (Done and Delete at the top of the roll, the Sessions tab, emoji tab icons, the old report, and "Starts with 3 days free" on the Settings card). Upload in this order.
 
 Plan: the first three carry the message on their own (fast roll call, the report offices want, any kind of group); 4 to 6 answer the next questions (getting the roster in, what you can see and export, privacy). Dark mode with the amber accent, the app's own look. Every screen is the real 1.0.10 screen with sample data: Period 3 Biology, 12 people, 15 class days from Nov 9 to Dec 14 (Mon, Wed, Fri, Thanksgiving week off), plus Varsity Soccer, Chess Club and Sunday School on the home screen. No price, trial or plan wording in any image. Screenshots 2 and 5 carry a small PRO tag above the headline, drawn like the app's own PRO badge (amber on the soft amber fill), because the PDF report and CSV export need Pro; Apple asks that screenshots make clear which features need a purchase.
@@ -110,13 +115,13 @@ Plan: the first three carry the message on their own (fast roll call, the report
 | # | File | Headline | Line under it | Screen |
 |---|---|---|---|---|
 | 1 | 01-roll-call.png | Take attendance in seconds | Everyone starts present. Tap only who is absent, late or excused. | Roll call for Wed, Dec 16: 10 present, 1 absent, 1 late, Save attendance at the bottom |
-| 2 | 02-report-pdf.png | The report your office asks for | A PDF with each person's totals, the full register and a signature line. | Page 1 of the real PDF and the top of page 2 (last rows, legend, signature line); label "Period 3 Biology · 12 people · 15 days" |
+| 2 | 02-report-pdf.png | The report your office asks for | A PDF with each person's totals, the full register and a signature line. | The real 1.0.11 PDF: page 1 (per-person totals) at the back, page 2 in front over its empty lower half (the whole register with its date header, the legend and the signature line, cut below the signature line); PRO tag; label "Period 3 Biology · 12 people · 15 days" |
 | 3 | 03-groups.png | Classes, teams and clubs | Every group gets its own Take attendance button. | Groups home with four groups, each with Take attendance |
 | 4 | 04-paste-roster.png | Paste your whole roster | One name per line or separated by commas. Everyone is added at once. | Paste roster sheet with 12 names pasted |
 | 5 | 05-totals-csv.png | Totals for every person | See each record at a glance, or export a CSV for your spreadsheet. | Report tab: 15 sessions, 12 people, 93% average, Create PDF, Export CSV, By person |
 | 6 | 06-private.png | Private. No account. | Rosters and attendance never leave your iPhone. | Settings: On the report, Face ID lock, Privacy & data ("No account, no cloud, no tracking") |
 
-Every line matches what 1.0.10 does: new days start with everyone Present (insertSession), paste splits on new lines, commas and semicolons (parseRosterNames), the PDF content is buildReportHtml's, and the privacy line is the Settings text. The PDF report and CSV export (2 and 5) are Pro features: the PRO tag on those two images and the description both say so.
+Screens 1 and 3 to 6 are the 1.0.10 screens, which 1.0.11 does not change. Screenshot 2 was re-rendered from the 1.0.11 PDF, which keeps the register whole with its date header (in 1.0.10 the last two rows of this group spilled onto page 2 with no dates). Every line matches what 1.0.11 does: new days start with everyone Present (insertSession), paste splits on new lines, commas and semicolons (parseRosterNames), the PDF content is buildReportHtml's, and the privacy line is the Settings text. The PDF report and CSV export (2 and 5) are Pro features: the PRO tag on those two images and the description both say so.
 
 ## Pricing (RevenueCat: entitlement `pro`, offering `default`)
 - `attend_pro_yearly`: auto-renewing, **$29.99/year**, no free trial (the 7-day trial was removed in App Store Connect in Dec 2026), $rc_annual (primary since 1.0.6: listed first, preselected, BEST VALUE tag)
@@ -125,14 +130,14 @@ Every line matches what 1.0.10 does: new days start with everyone Present (inser
 - ONE subscription group "Attend Pro" with group-level localization set immediately
 
 ## App Review Notes (paste into ASC)
-The paywall opens on first launch. Each plan row shows its price. A plan that has a free trial the Apple ID can still get also states the trial length and the price after it; today that is only Weekly ("3 days free, then $4.99/week"). Yearly has no trial. The subscription titles, lengths, prices and functional Terms of Use (EULA) and Privacy Policy links are pinned at the bottom of the paywall, visible without scrolling, and repeated in Settings > Purchases & support. Restore Purchases is on the paywall and in Settings. No account is needed; all data is stored on-device. To test: close the paywall with the X, answer or skip the one-tap question, add a group, add a few names under People, then Take attendance today.
+The paywall opens on first launch. Each plan row shows its price. A plan that has a free trial the Apple ID can still get also states the trial length and the price after it; today that is only Weekly ("3 days free, then $4.99/week"). Yearly has no trial. The subscription titles, lengths, prices and functional Terms of Use (EULA) and Privacy Policy links are pinned at the bottom of the paywall, visible without scrolling. Settings > Purchases & support repeats Restore Purchases and the Terms of Use (EULA) and Privacy Policy links. No account is needed; all data is stored on-device. To test: close the paywall with the X, answer or skip the one-tap question, add a group, add a few names under People, then Take attendance today.
 
 ## App Review Notes, first launch (written for 1.0.5, updated for 1.0.10)
 A short first-launch introduction: three screens explain what the app does, then the paywall opens. Two more screens can come between them, but only when the lead plan on the paywall (Yearly) has a free trial and the Apple ID can still get it: one offers the trial, and one asks for notification permission so the app can send a single reminder 1 day before the trial ends. Yearly has no free trial at the moment, so these two screens do not appear and no notification permission is asked for; the paywall opens straight after the three introduction screens.
 
 The close button (X) at the top right of the first-launch paywall appears after 3 seconds. Tap it to continue without buying. The app is fully usable for free, with no time limit, up to the free limit of one group and five roll-call sessions. Pro adds unlimited groups and sessions, the PDF and CSV attendance report, and Face ID lock.
 
-Each plan row shows its price. The free-trial length is shown only when the Apple ID is eligible for the trial. The subscription titles, lengths, prices and working Terms of Use (EULA) and Privacy Policy links sit at the bottom of the paywall, visible without scrolling, and again in Settings > Purchases & support. Restore Purchases is on the paywall and in Settings. The reminder, when those screens apply, is a local notification scheduled on the device only after a free trial starts; nothing is sent from a server. No account is needed and all data stays on the device.
+Each plan row shows its price. The free-trial length is shown only when the Apple ID is eligible for the trial. The subscription titles, lengths, prices and working Terms of Use (EULA) and Privacy Policy links sit at the bottom of the paywall, visible without scrolling. Settings > Purchases & support repeats Restore Purchases and the Terms of Use (EULA) and Privacy Policy links. The reminder, when those screens apply, is a local notification scheduled on the device only after a free trial starts; nothing is sent from a server. No account is needed and all data stays on the device.
 
 To test: tap Continue through the introduction, close the paywall with the X after 3 seconds, answer or skip the one-tap question, add a group, add a few names under People, then tap Take attendance today. The Get Pro button on the Groups screen opens the paywall again.
 
