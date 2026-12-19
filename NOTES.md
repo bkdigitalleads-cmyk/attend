@@ -2,7 +2,7 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
-- 2026-12-19: store screenshots for 1.0.10 (this commit), store files only, on branch claude/attend-screenshots from main 713081f (PR, not merged). No app code and no version or build number change. Nothing on an EAS workflow path changed, so merging does not start a build.
+- 2026-12-19: store screenshots for 1.0.10 (c982a2a), store files only, on branch claude/attend-screenshots from main 713081f (PR, not merged). No app code and no version or build number change. Nothing on an EAS workflow path changed, so merging does not start a build.
   - Why: the four live screenshots still show 1.0.8 (Done and Delete at the top of the roll, a Sessions (1) tab, emoji tab icons, the old report, and a Settings card saying "Starts with 3 days free" though Yearly has no trial).
   - Made: six images in two sizes, store/screenshots/1320x2868/ and store/screenshots/1290x2796/, plus store/screenshots/contact-sheet.png. The order, headlines and lines under them are in store/metadata.md (new Screenshots section):
     1. roll call with Save attendance
