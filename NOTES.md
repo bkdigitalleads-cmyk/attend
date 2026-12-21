@@ -2,7 +2,7 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
-- 2026-12-21: 1.0.11 build 14 (this commit), on branch claude/attend-1.0.11-b14 from main 384f55f (PR, not merged; merging starts the EAS build). Three PDF fixes from Brian's build 13 iPhone PDF (24 people, 4 days, 3 pages). Version stays 1.0.11; ios.buildNumber 14.
+- 2026-12-21: 1.0.11 build 14 (edcfed1), on branch claude/attend-1.0.11-b14 from main 384f55f (PR, not merged; merging starts the EAS build). Three PDF fixes from Brian's build 13 iPhone PDF (24 people, 4 days, 3 pages). Version stays 1.0.11; ios.buildNumber 14.
   - Margins (src/report.ts):
     - The bug: the iPhone PDF had no page margins. Title, boxes, tables and footer ran to all four edges. expo-print on iOS ignores the CSS @page margin and prints edge to edge unless printToFileAsync gets its margins option (expo-print 57.0.1 source: margins become the printable rect; the option is documented as iOS only).
     - The fix: generateAndSharePdf passes margins of 36 pt (half an inch, PDF_MARGIN) on every side. The @page margin is now 0.5in (was 28px) for Android, which ignores the margins option and uses @page (its PrintModule.kt says so). The body has no margin or padding of its own, so no platform gets the margin twice.
