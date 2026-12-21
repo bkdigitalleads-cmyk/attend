@@ -32,11 +32,35 @@ async function loadSettings(): Promise<Settings> {
 }
 
 /**
- * People per register table. With a header row and the Register heading this is
- * about 480 px, inside one landscape letter page (612 pt less margins), so a table
- * can always be moved whole to the next page.
+ * Rows per table in the PDF. Every table (totals and register) has its own
+ * header row and is kept whole on one page (.block). WebKit, which prints the PDF
+ * on iOS, does not repeat a table header on a new page by itself, so a table that
+ * ran over a page break would leave rows with no column names.
+ * A page is 612 pt less two half-inch margins, about 25 rows of 11 px text.
+ * The last register table also carries the legend, signature line and footer
+ * (about 4 rows), so 16 rows plus all of that still fit one page.
  */
-export const REGISTER_ROWS = 20;
+export const REGISTER_ROWS = 16;
+/** The first totals table shares page 1 with the title and the three boxes. */
+export const TOTALS_FIRST_ROWS = 16;
+
+/** Page margin, in points: half an inch on every side. */
+export const PDF_MARGIN = 36;
+
+/** Splits `items` into as few tables of at most `max` as possible, as even in size as possible. */
+function evenChunks<T>(items: T[], max: number): T[][] {
+  const count = Math.max(1, Math.ceil(items.length / max));
+  const base = Math.floor(items.length / count);
+  const extra = items.length % count;
+  const out: T[][] = [];
+  let at = 0;
+  for (let i = 0; i < count; i++) {
+    const size = base + (i < extra ? 1 : 0);
+    out.push(items.slice(at, at + size));
+    at += size;
+  }
+  return out;
+}
 
 function shortDate(iso: string): string {
   const [, m, d] = iso.split('-').map(Number);
@@ -54,9 +78,7 @@ export function buildReportHtml(rep: GroupReport, settings: Settings): string {
       ? `${prettyDate(rep.sessions[0].date)} to ${prettyDate(rep.sessions[rep.sessions.length - 1].date)}`
       : 'No sessions yet';
 
-  const summaryRows = rep.totals
-    .map(
-      (t) => `
+  const summaryRow = (t: GroupReport['totals'][number]) => `
     <tr>
       <td>${esc(t.person.name)}${t.person.active ? '' : ' <span class="inactive">(inactive)</span>'}</td>
       <td class="num">${t.present}</td>
@@ -64,24 +86,42 @@ export function buildReportHtml(rep: GroupReport, settings: Settings): string {
       <td class="num">${t.absent}</td>
       <td class="num">${t.excused}</td>
       <td class="num"><b>${t.pct}%</b></td>
-    </tr>`
+    </tr>`;
+  // Totals, in tables that each start with the column names and stay whole on one page,
+  // so a page never starts with totals and no header.
+  const summaryChunks = [
+    rep.totals.slice(0, TOTALS_FIRST_ROWS),
+    ...(rep.totals.length > TOTALS_FIRST_ROWS ? evenChunks(rep.totals.slice(TOTALS_FIRST_ROWS), REGISTER_ROWS) : []),
+  ];
+  const summary = summaryChunks
+    .map(
+      (rows) => `<div class="block tot"><table>
+    <thead><tr><th>Name</th><th class="num">Present</th><th class="num">Late</th><th class="num">Absent</th><th class="num">Excused</th><th class="num">Attendance</th></tr></thead>
+    <tbody>${rows.map(summaryRow).join('')}</tbody>
+  </table></div>`
     )
-    .join('');
+    .join('\n  ');
+
+  // Legend, signature line and footer. With a register they go inside its last table's
+  // block, so they move with that table and never sit alone on a page.
+  const legend = '<div class="legend">P present · L late · A absent · E excused · dot means not marked</div>';
+  const tail = `<div class="sig">
+    <div>${settings.leaderName ? esc(settings.leaderName) + ', ' : ''}Teacher / coach signature</div>
+    <div>Date</div>
+  </div>
+  <div class="footer">Recorded with Attendance Tracker: Check In for iPhone. All data stays on the device.</div>`;
 
   // Register grid, chunked so wide groups still fit on landscape letter: at most
-  // PER_PAGE dates across and REGISTER_ROWS people down per table. Every table has
-  // its own header row and is kept whole on one page (.block), so a page never
-  // starts with rows and no dates. WebKit, which prints the PDF on iOS, does not
-  // repeat a table header on a new page by itself.
+  // PER_PAGE dates across and REGISTER_ROWS people down per table, split evenly
+  // (24 people make two tables of 12, not 16 and 8). Every table has its own
+  // header row and is kept whole on one page (.block), so a page never starts
+  // with rows and no dates.
   const PER_PAGE = 18;
   const chunks: typeof rep.sessions[] = [];
   for (let i = 0; i < rep.sessions.length; i += PER_PAGE) {
     chunks.push(rep.sessions.slice(i, i + PER_PAGE));
   }
-  const rowChunks: typeof rep.totals[] = [];
-  for (let i = 0; i < Math.max(rep.totals.length, 1); i += REGISTER_ROWS) {
-    rowChunks.push(rep.totals.slice(i, i + REGISTER_ROWS));
-  }
+  const rowChunks = evenChunks(rep.totals, REGISTER_ROWS);
   const grids = chunks
     .flatMap((sess) => {
       const head = sess.map((s) => `<th class="d">${shortDate(s.date)}</th>`).join('');
@@ -100,14 +140,20 @@ export function buildReportHtml(rep: GroupReport, settings: Settings): string {
         return `<table class="grid"><thead><tr><th class="n">Name</th>${head}</tr></thead><tbody>${body}</tbody></table>`;
       });
     })
-    // The Register heading stays on the page of the first table.
-    .map((table, i) => `<div class="block">${i === 0 ? '<h2>Register</h2>' : ''}${table}</div>`)
+    // The Register heading stays on the page of the first table; the legend, signature
+    // and footer stay with the last one.
+    .map(
+      (table, i, all) =>
+        `<div class="block">${i === 0 ? '<h2>Register</h2>' : ''}${table}${i === all.length - 1 ? `${legend}\n  ${tail}` : ''}</div>`
+    )
     .join('');
 
   return `<!DOCTYPE html>
 <html><head><meta charset="utf-8" />
 <style>
-  @page { size: letter landscape; margin: 28px; }
+  /* Android prints with this margin. iOS ignores @page margins and gets the same half inch
+     from the margins option in generateAndSharePdf, so no page gets it twice. */
+  @page { size: letter landscape; margin: 0.5in; }
   body { font-family: -apple-system, Helvetica, Arial, sans-serif; color: #141b2e; margin: 0; }
   h1 { font-size: 20px; margin: 0 0 2px; }
   .sub { color: #4e5872; font-size: 12px; margin-bottom: 10px; }
@@ -143,16 +189,8 @@ export function buildReportHtml(rep: GroupReport, settings: Settings): string {
     <div class="box"><div class="v">${rep.totals.length}</div><div class="l">people</div></div>
     <div class="box"><div class="v">${rep.avgPct}%</div><div class="l">average attendance</div></div>
   </div>
-  <table>
-    <tr><th>Name</th><th class="num">Present</th><th class="num">Late</th><th class="num">Absent</th><th class="num">Excused</th><th class="num">Attendance</th></tr>
-    ${summaryRows}
-  </table>
-  ${rep.sessions.length > 0 ? `${grids}<div class="legend">P present · L late · A absent · E excused · dot means not marked</div>` : ''}
-  <div class="sig">
-    <div>${settings.leaderName ? esc(settings.leaderName) + ', ' : ''}Teacher / coach signature</div>
-    <div>Date</div>
-  </div>
-  <div class="footer">Recorded with Attendance Tracker: Check In for iPhone. All data stays on the device.</div>
+  ${summary}
+  ${rep.sessions.length > 0 ? grids : tail}
 </body></html>`;
 }
 
@@ -177,7 +215,7 @@ const PREVIEW_MARK_SVG =
 const PREVIEW_HEAD = `<meta name="viewport" content="width=${PREVIEW_PAGE.width + 24}, user-scalable=yes, maximum-scale=4" />
 <style>
   html { background: #dfe3ec; }
-  body { position: relative; box-sizing: border-box; width: ${PREVIEW_PAGE.width}px; min-height: ${PREVIEW_PAGE.height}px; margin: 12px auto; padding: 28px; background: #fff; box-shadow: 0 1px 6px rgba(20, 27, 46, .18); }
+  body { position: relative; box-sizing: border-box; width: ${PREVIEW_PAGE.width}px; min-height: ${PREVIEW_PAGE.height}px; margin: 12px auto; padding: ${PDF_MARGIN}px; background: #fff; box-shadow: 0 1px 6px rgba(20, 27, 46, .18); }
   * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   .preview-mark { position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 10; pointer-events: none;
     background-image: url("data:image/svg+xml,${encodeURIComponent(PREVIEW_MARK_SVG)}");
@@ -197,7 +235,15 @@ export async function generateAndSharePdf(groupId: number): Promise<void> {
   if (!rep) throw new Error('Group not found');
   const settings = await loadSettings();
   const html = buildReportHtml(rep, settings);
-  const { uri } = await Print.printToFileAsync({ html, width: 792, height: 612 });
+  // iOS draws the page edge to edge unless margins are given here; it ignores @page margins.
+  // Android ignores this option and uses the @page margin in the HTML instead.
+  const m = PDF_MARGIN;
+  const { uri } = await Print.printToFileAsync({
+    html,
+    width: 792,
+    height: 612,
+    margins: { top: m, right: m, bottom: m, left: m },
+  });
   if (await Sharing.isAvailableAsync()) {
     await Sharing.shareAsync(uri, {
       mimeType: 'application/pdf',
