@@ -2,6 +2,32 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
+- 2026-12-21: 1.0.11 build 14 (this commit), on branch claude/attend-1.0.11-b14 from main 384f55f (PR, not merged; merging starts the EAS build). Three PDF fixes from Brian's build 13 iPhone PDF (24 people, 4 days, 3 pages). Version stays 1.0.11; ios.buildNumber 14.
+  - Margins (src/report.ts):
+    - The bug: the iPhone PDF had no page margins. Title, boxes, tables and footer ran to all four edges. expo-print on iOS ignores the CSS @page margin and prints edge to edge unless printToFileAsync gets its margins option (expo-print 57.0.1 source: margins become the printable rect; the option is documented as iOS only).
+    - The fix: generateAndSharePdf passes margins of 36 pt (half an inch, PDF_MARGIN) on every side. The @page margin is now 0.5in (was 28px) for Android, which ignores the margins option and uses @page (its PrintModule.kt says so). The body has no margin or padding of its own, so no platform gets the margin twice.
+    - The free-user preview's page padding goes from 28 to 36 px so the preview's text width (720) matches the printed page.
+  - Totals table header on every page:
+    - The bug: the totals were one table with a plain header row. With 24 people the last person (Sofia Martinez) landed alone at the top of page 2 with no column names.
+    - The fix: the same treatment as the register. Totals are cut into tables that each have their own header row (thead) and are kept whole on one page (.block). The first holds up to 16 people (TOTALS_FIRST_ROWS; it shares page 1 with the title), the rest are split evenly into tables of at most 16.
+  - Legend, signature and footer:
+    - The bug: they landed alone on page 3.
+    - The fix: the legend, signature line and footer now sit inside the last register table's block, so they always move with that table. To make sure that block still fits one page, register tables now hold at most 16 people (REGISTER_ROWS, was 20) and are split evenly: 24 people make 12 + 12, 30 make 15 + 15.
+    - With no sessions (no register; the app does not offer a PDF then) the signature and footer follow the totals as before.
+  - What changes on paper, WebKit render: 4 people and 2 days, 1 page; 12 people and 15 days, 2 pages (as before); 24 people and 4 days, 3 pages (totals 16, then totals 8 with the first register table of 12, then the second register table of 12 with the legend, signature and footer); 30 people and 15 days, 4 pages (as before).
+  - Renders: docs/design/1.0.11-b14/pdf-4x2.png, pdf-12x15.png, pdf-24x4.png, pdf-30x15.png, before (build 13 code) over after (build 14 code).
+    - Engine for every page on those sheets: WebKitGTK 2.52.6 (the WebKit print engine; installed with apt in the work container only, nothing added to the repo). Printed to PDF at 792 x 612 pt like expo-print, rasterized with pdftoppm. Before: page margins 0, as iOS printed build 13 (WebKitGTK also ignores the @page margin, which reproduced the phone's result: no margins and Sofia Martinez alone on page 2). After: 36 pt margins given to the print operation, as expo-print does on iOS.
+    - WebKit lays out print at 1.25 CSS px per point (measured: 0.8 pt per px), so a page with margins holds about 675 px. The table sizes keep every block under 90% of that.
+    - Text is forced to Inter in these renders so they repeat exactly; the iPhone prints in the system font, so row heights can differ by a pixel or so.
+    - Also checked in Chromium (Playwright, the engine family of Android's WebView), which uses @page: 24 people and 4 days print with a single 36 pt margin, 3 pages.
+  - Tests: npm test 71/71 (was 68). tests/report.test.mjs now covers the totals tables and their headers, the 24-person case, the legend, signature and footer inside the last block for five group sizes, even splits, the page budget, and the margins (option on iOS, @page for Android, no body margin). Mutation checks: undoing each fix one at a time (margins option, @page 28px, one totals table, totals not kept whole, totals header not in thead, tail outside the last block, register split greedy, REGISTER_ROWS 20) fails at least one test each.
+  - Also checked: npx tsc --noEmit clean; npx expo export -p ios succeeds; no em dashes in the changed files.
+  - Noticed, not changed:
+    - Store screenshot 2 shows the build 13 PDF pages, which have no margins. Build 14 prints the same 12-person pages with half-inch margins; the totals and register are otherwise the same. Re-render it if the image should match exactly.
+    - The 1.0.11 What's New says every page of the register now has its row of dates, plus small fixes. Still true; the margins and totals headers fall under small fixes. It could name them if wanted.
+    - A group of 17 to 20 people prints its totals as 16 on page 1 and a short table (1 to 4 people, with its header) on page 2. Correct, but a one-row table can look odd.
+    - Android is not built or tested here. The @page margin was checked in Chromium only.
+    - The real check is a TestFlight PDF from build 14 on Brian's iPhone, ideally the same 24-person group.
 - 2026-12-19: store screenshot 2 from the 1.0.11 PDF (b285bae), same branch and PR (not merged; no app code in this commit).
   - Why: screenshot 2 showed the 1.0.10 PDF, with the register on page 1 and two rows on page 2 without dates. 1.0.11 prints this group differently: per-person totals on page 1, the whole register with its date header on page 2.
   - What:
