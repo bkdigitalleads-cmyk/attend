@@ -58,9 +58,9 @@ if (s.sheet) {
 } else {
   html += `<div class="pages" id="pg">
     <div class="page" style="top:0;transform:rotate(-1.4deg)"><img src="${RAW}/pdfpage-1.png"></div>
-    <!-- 1.0.11 PDF: page 1 holds the per-person totals, page 2 the whole register with its date header.
+    <!-- 1.0.11 PDF (build 14, half-inch margins): page 1 holds the per-person totals, page 2 the whole register with its date header.
          Page 2 sits in front, over the empty lower half of page 1, cut below its signature line. -->
-    <div style="position:absolute;left:0;right:0;top:615px;filter:drop-shadow(0 40px 50px rgba(0,0,0,.5))"><div class="page" style="position:relative;top:0;height:600px;box-shadow:none;border-radius:10px 10px 0 0;transform:rotate(1.2deg) translateX(14px);clip-path:polygon(0 0,100% 0,100.00% 100%,97.50% calc(100% - 16px),95.00% 100%,92.50% calc(100% - 16px),90.00% 100%,87.50% calc(100% - 16px),85.00% 100%,82.50% calc(100% - 16px),80.00% 100%,77.50% calc(100% - 16px),75.00% 100%,72.50% calc(100% - 16px),70.00% 100%,67.50% calc(100% - 16px),65.00% 100%,62.50% calc(100% - 16px),60.00% 100%,57.50% calc(100% - 16px),55.00% 100%,52.50% calc(100% - 16px),50.00% 100%,47.50% calc(100% - 16px),45.00% 100%,42.50% calc(100% - 16px),40.00% 100%,37.50% calc(100% - 16px),35.00% 100%,32.50% calc(100% - 16px),30.00% 100%,27.50% calc(100% - 16px),25.00% 100%,22.50% calc(100% - 16px),20.00% 100%,17.50% calc(100% - 16px),15.00% 100%,12.50% calc(100% - 16px),10.00% 100%,7.50% calc(100% - 16px),5.00% 100%,2.50% calc(100% - 16px),0.00% 100%)"><img src="${RAW}/pdfpage-2.png"></div></div>
+    <div style="position:absolute;left:0;right:0;top:680px;filter:drop-shadow(0 40px 50px rgba(0,0,0,.5))"><div class="page" style="position:relative;top:0;height:640px;box-shadow:none;border-radius:10px 10px 0 0;transform:rotate(1.2deg) translateX(14px);clip-path:polygon(0 0,100% 0,100.00% 100%,97.50% calc(100% - 16px),95.00% 100%,92.50% calc(100% - 16px),90.00% 100%,87.50% calc(100% - 16px),85.00% 100%,82.50% calc(100% - 16px),80.00% 100%,77.50% calc(100% - 16px),75.00% 100%,72.50% calc(100% - 16px),70.00% 100%,67.50% calc(100% - 16px),65.00% 100%,62.50% calc(100% - 16px),60.00% 100%,57.50% calc(100% - 16px),55.00% 100%,52.50% calc(100% - 16px),50.00% 100%,47.50% calc(100% - 16px),45.00% 100%,42.50% calc(100% - 16px),40.00% 100%,37.50% calc(100% - 16px),35.00% 100%,32.50% calc(100% - 16px),30.00% 100%,27.50% calc(100% - 16px),25.00% 100%,22.50% calc(100% - 16px),20.00% 100%,17.50% calc(100% - 16px),15.00% 100%,12.50% calc(100% - 16px),10.00% 100%,7.50% calc(100% - 16px),5.00% 100%,2.50% calc(100% - 16px),0.00% 100%)"><img src="${RAW}/pdfpage-2.png"></div></div>
   </div><div class="tag" id="tg">Period 3 Biology &middot; 12 people &middot; 15 days</div>`;
 }
 c.innerHTML = html;
@@ -72,10 +72,10 @@ requestAnimationFrame(() => {
     const top = head + 90; ph.style.top = top + 'px';
     window.__fit = top + 1999 <= CH - 60 ? 'fits' : 'TOO TALL ' + (top + 1999) + ' > ' + CH;
   } else {
-    const block = 615 + 600 + 70 + 80; // page 1 top part, page 2 cut, gap, tag
+    const block = 680 + 640 + 70 + 80; // page 1 top part, page 2 cut, gap, tag
     const top = head + Math.max(70, (CH - head - block) / 2);
     document.getElementById('pg').style.top = top + 'px';
-    document.getElementById('tg').style.top = (top + 615 + 600 + 70) + 'px';
+    document.getElementById('tg').style.top = (top + 680 + 640 + 70) + 'px';
     window.__fit = top + block <= CH - 60 ? 'fits' : 'TOO TALL';
   }
   document.title = 'ready';
