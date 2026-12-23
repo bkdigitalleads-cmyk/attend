@@ -14,7 +14,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PurchasesOffering, PurchasesPackage } from 'react-native-purchases';
 import { useTheme, fonts } from '../theme';
-import { PillButton } from '../components';
+import { Column, PillButton } from '../components';
+import { column } from '../layout';
 import { useApp } from '../state';
 import {
   getOffering,
@@ -208,7 +209,7 @@ export default function PaywallModal({ privacyUrl, onboarding = false }: { priva
         <ScrollView
           ref={scrollRef}
           style={styles.scrollArea}
-          contentContainerStyle={styles.scroll}
+          contentContainerStyle={[styles.scroll, column]}
           onLayout={(e) => {
             const view = e.nativeEvent.layout.height;
             setScrollBox((b) => (b.view === view ? b : { ...b, view }));
@@ -265,123 +266,125 @@ export default function PaywallModal({ privacyUrl, onboarding = false }: { priva
           no products.
         */}
         <View style={[styles.bottom, { borderTopColor: theme.border, backgroundColor: theme.bg, paddingBottom: Math.max(insets.bottom, 12) }]}>
-          {loading ? (
-            <ActivityIndicator style={{ marginVertical: 24 }} color={theme.accent} />
-          ) : packages.length === 0 || !isBillingAvailable() ? (
-            <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.unavailable, { color: theme.textSecondary }]}>
-              Purchases aren’t available right now. Please try again later.
-            </Text>
-          ) : (
-            <View style={styles.packages}>
-              {packages.map((p) => {
-                const active = selected?.identifier === p.identifier;
-                const isAnnual = p.packageType === 'ANNUAL';
-                const isLifetime = p.packageType === 'LIFETIME';
-                const isWeekly = p.packageType === 'WEEKLY';
-                const title = isWeekly ? 'Weekly' : isAnnual ? 'Yearly' : isLifetime ? 'Lifetime' : p.product.title;
-                // 3.1.2(c) on the row itself: trial length, then the price after it.
-                const line = isWeekly
-                  ? weeklyTrial
-                    ? `${weeklyTrial}, then ${p.product.priceString}/week`
-                    : `${p.product.priceString}/week`
-                  : isAnnual
-                    ? annualTrial
-                      ? `${annualTrial}, then ${p.product.priceString}/year`
-                      : `${p.product.priceString}/year`
-                    : isLifetime
-                      ? lifetimeFree
-                        ? 'Free right now, keep forever'
-                        : 'Pay once, keep forever'
-                      : '';
-                // Yearly is the best value; without Yearly, Weekly keeps its old tag.
-                const tag = lifetimeFree
-                  ? isLifetime ? 'LAUNCH OFFER' : null
-                  : isAnnual ? 'BEST VALUE' : isWeekly && !annualPkg ? 'MOST POPULAR' : null;
-                return (
-                  <Pressable
-                    key={p.identifier}
-                    onPress={() => setSelected(p)}
-                    style={[
-                      styles.pkg,
-                      {
-                        borderColor: active ? theme.accent : theme.border,
-                        backgroundColor: active ? theme.accentSoft : theme.card,
-                      },
-                    ]}
-                  >
-                    <View style={{ flex: 1 }}>
-                      <View style={styles.pkgTitleRow}>
-                        <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.pkgTitle, { color: theme.text }]}>{title}</Text>
-                        {tag && (
-                          <View style={[styles.popular, { backgroundColor: theme.highlight }]}>
-                            <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={styles.popularText}>{tag}</Text>
-                          </View>
+          <Column style={styles.bottomColumn}>
+            {loading ? (
+              <ActivityIndicator style={{ marginVertical: 24 }} color={theme.accent} />
+            ) : packages.length === 0 || !isBillingAvailable() ? (
+              <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.unavailable, { color: theme.textSecondary }]}>
+                Purchases aren’t available right now. Please try again later.
+              </Text>
+            ) : (
+              <View style={styles.packages}>
+                {packages.map((p) => {
+                  const active = selected?.identifier === p.identifier;
+                  const isAnnual = p.packageType === 'ANNUAL';
+                  const isLifetime = p.packageType === 'LIFETIME';
+                  const isWeekly = p.packageType === 'WEEKLY';
+                  const title = isWeekly ? 'Weekly' : isAnnual ? 'Yearly' : isLifetime ? 'Lifetime' : p.product.title;
+                  // 3.1.2(c) on the row itself: trial length, then the price after it.
+                  const line = isWeekly
+                    ? weeklyTrial
+                      ? `${weeklyTrial}, then ${p.product.priceString}/week`
+                      : `${p.product.priceString}/week`
+                    : isAnnual
+                      ? annualTrial
+                        ? `${annualTrial}, then ${p.product.priceString}/year`
+                        : `${p.product.priceString}/year`
+                      : isLifetime
+                        ? lifetimeFree
+                          ? 'Free right now, keep forever'
+                          : 'Pay once, keep forever'
+                        : '';
+                  // Yearly is the best value; without Yearly, Weekly keeps its old tag.
+                  const tag = lifetimeFree
+                    ? isLifetime ? 'LAUNCH OFFER' : null
+                    : isAnnual ? 'BEST VALUE' : isWeekly && !annualPkg ? 'MOST POPULAR' : null;
+                  return (
+                    <Pressable
+                      key={p.identifier}
+                      onPress={() => setSelected(p)}
+                      style={[
+                        styles.pkg,
+                        {
+                          borderColor: active ? theme.accent : theme.border,
+                          backgroundColor: active ? theme.accentSoft : theme.card,
+                        },
+                      ]}
+                    >
+                      <View style={{ flex: 1 }}>
+                        <View style={styles.pkgTitleRow}>
+                          <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.pkgTitle, { color: theme.text }]}>{title}</Text>
+                          {tag && (
+                            <View style={[styles.popular, { backgroundColor: theme.highlight }]}>
+                              <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={styles.popularText}>{tag}</Text>
+                            </View>
+                          )}
+                        </View>
+                        <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.pkgLine, { color: isWeekly || isAnnual || (isLifetime && lifetimeFree) ? theme.accent : theme.textSecondary }]}>
+                          {line}
+                        </Text>
+                        {isAnnual && annualPerWeek && (
+                          <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.pkgEquiv, { color: theme.textFaint }]}>{annualPerWeek}</Text>
+                        )}
+                        {isWeekly && weeklyPerYear && (
+                          <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.pkgEquiv, { color: theme.textFaint }]}>{weeklyPerYear} if kept all year</Text>
                         )}
                       </View>
-                      <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.pkgLine, { color: isWeekly || isAnnual || (isLifetime && lifetimeFree) ? theme.accent : theme.textSecondary }]}>
-                        {line}
+                      <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.pkgPrice, { color: theme.text }]}>
+                        {isLifetime && lifetimeFree ? 'Free' : p.product.priceString}
+                        <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={{ color: theme.textSecondary, fontSize: 13 }}>
+                          {isAnnual ? '/yr' : isWeekly ? '/wk' : ''}
+                        </Text>
                       </Text>
-                      {isAnnual && annualPerWeek && (
-                        <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.pkgEquiv, { color: theme.textFaint }]}>{annualPerWeek}</Text>
-                      )}
-                      {isWeekly && weeklyPerYear && (
-                        <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.pkgEquiv, { color: theme.textFaint }]}>{weeklyPerYear} if kept all year</Text>
-                      )}
-                    </View>
-                    <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.pkgPrice, { color: theme.text }]}>
-                      {isLifetime && lifetimeFree ? 'Free' : p.product.priceString}
-                      <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={{ color: theme.textSecondary, fontSize: 13 }}>
-                        {isAnnual ? '/yr' : isWeekly ? '/wk' : ''}
-                      </Text>
-                    </Text>
-                  </Pressable>
-                );
-              })}
-              {/* Copy lever 2: the button says Continue, never Subscribe. */}
-              <PillButton
-                theme={theme}
-                label={
-                  purchasing
-                    ? 'One moment…'
-                    : lifetimeFree && selected?.packageType === 'LIFETIME'
-                      ? 'Get Pro free'
-                      : selectedTrial
-                        ? `Continue with ${selectedTrial}`
-                        : 'Continue'
-                }
-                onPress={buy}
-                disabled={purchasing || bought || !selected}
-                onDisabledPress={() => !selected && continueHint.show(HINTS.pickPlan)}
-                busy={purchasing}
-                done={bought}
-              />
-              <HintLine hint={continueHint} theme={theme} style={styles.hint} />
-              {/* Copy lever 3: "No payment now" on trial tiers. */}
-              {selected?.packageType === 'LIFETIME' ? (
-                <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.noPayment, { color: theme.success }]}>
-                  {lifetimeFree ? '✓ Free, no subscription, yours for good' : '✓ One-time purchase, no subscription'}
-                </Text>
-              ) : selectedTrial ? (
-                <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.noPayment, { color: theme.success }]}>✓ No payment now</Text>
-              ) : null}
+                    </Pressable>
+                  );
+                })}
+                {/* Copy lever 2: the button says Continue, never Subscribe. */}
+                <PillButton
+                  theme={theme}
+                  label={
+                    purchasing
+                      ? 'One moment…'
+                      : lifetimeFree && selected?.packageType === 'LIFETIME'
+                        ? 'Get Pro free'
+                        : selectedTrial
+                          ? `Continue with ${selectedTrial}`
+                          : 'Continue'
+                  }
+                  onPress={buy}
+                  disabled={purchasing || bought || !selected}
+                  onDisabledPress={() => !selected && continueHint.show(HINTS.pickPlan)}
+                  busy={purchasing}
+                  done={bought}
+                />
+                <HintLine hint={continueHint} theme={theme} style={styles.hint} />
+                {/* Copy lever 3: "No payment now" on trial tiers. */}
+                {selected?.packageType === 'LIFETIME' ? (
+                  <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.noPayment, { color: theme.success }]}>
+                    {lifetimeFree ? '✓ Free, no subscription, yours for good' : '✓ One-time purchase, no subscription'}
+                  </Text>
+                ) : selectedTrial ? (
+                  <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.noPayment, { color: theme.success }]}>✓ No payment now</Text>
+                ) : null}
+              </View>
+            )}
+            <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.legalText, { color: theme.textSecondary }]}>
+              Attendance Tracker Pro. {disclosure}
+            </Text>
+            <View style={styles.legalLinks}>
+              <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.legalLink, { color: theme.accent }]} onPress={onRestore}>
+                {restoring ? 'Restoring…' : 'Restore purchases'}
+              </Text>
+              <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.legalDot, { color: theme.textFaint }]}>·</Text>
+              <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.legalLink, { color: theme.accent }]} onPress={() => Linking.openURL(TERMS_URL)}>
+                Terms of Use (EULA)
+              </Text>
+              <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.legalDot, { color: theme.textFaint }]}>·</Text>
+              <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.legalLink, { color: theme.accent }]} onPress={() => Linking.openURL(privacyUrl)}>
+                Privacy Policy
+              </Text>
             </View>
-          )}
-          <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.legalText, { color: theme.textSecondary }]}>
-            Attendance Tracker Pro. {disclosure}
-          </Text>
-          <View style={styles.legalLinks}>
-            <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.legalLink, { color: theme.accent }]} onPress={onRestore}>
-              {restoring ? 'Restoring…' : 'Restore purchases'}
-            </Text>
-            <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.legalDot, { color: theme.textFaint }]}>·</Text>
-            <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.legalLink, { color: theme.accent }]} onPress={() => Linking.openURL(TERMS_URL)}>
-              Terms of Use (EULA)
-            </Text>
-            <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.legalDot, { color: theme.textFaint }]}>·</Text>
-            <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.legalLink, { color: theme.accent }]} onPress={() => Linking.openURL(privacyUrl)}>
-              Privacy Policy
-            </Text>
-          </View>
+          </Column>
         </View>
       </View>
     </Modal>
@@ -419,7 +422,9 @@ const styles = StyleSheet.create({
   unavailable: { textAlign: 'center', marginVertical: 12, fontSize: 15 },
   noPayment: { fontSize: 13, textAlign: 'center', fontWeight: fonts.weight.semibold },
   hint: { textAlign: 'center' },
-  bottom: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 20, paddingTop: 10, gap: 6 },
+  // The bar runs edge to edge; what is in it, side padding included, is held to the column (src/layout.ts).
+  bottom: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 10 },
+  bottomColumn: { paddingHorizontal: 20, gap: 6 },
   legalText: { fontSize: 11, lineHeight: 15, textAlign: 'center' },
   legalLinks: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 6 },
   legalLink: { fontSize: 12, fontWeight: fonts.weight.semibold, textDecorationLine: 'underline' },

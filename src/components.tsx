@@ -1,6 +1,37 @@
 import React from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { Theme, fonts } from './theme';
+import { column } from './layout';
+
+/**
+ * For every full-screen Modal's `supportedOrientations`. A Modal turns only to
+ * portrait unless told otherwise, and an iPad is as often held sideways, where
+ * a portrait-only screen would open on its side. The iPhone app stays portrait.
+ */
+export const SCREEN_ORIENTATIONS: ('portrait' | 'portrait-upside-down' | 'landscape' | 'landscape-left' | 'landscape-right')[] =
+  Platform.OS === 'ios' && Platform.isPad
+    ? ['portrait', 'portrait-upside-down', 'landscape', 'landscape-left', 'landscape-right']
+    : ['portrait'];
+
+/** What the app calls the thing it runs on, for lines such as "never leave this iPhone". */
+export const DEVICE_NAME = Platform.OS === 'ios' && Platform.isPad ? 'iPad' : 'iPhone';
+
+/**
+ * Holds its children to the app's column (src/layout.ts): full width on an
+ * iPhone, at most CONTENT_MAX_WIDTH and centered on an iPad. `fill` is for the
+ * part of a screen that takes the space left over (a list, a scroll view).
+ */
+export function Column({
+  children,
+  fill = false,
+  style,
+}: {
+  children: React.ReactNode;
+  fill?: boolean;
+  style?: StyleProp<ViewStyle>;
+}) {
+  return <View style={[column, fill && styles.fill, style]}>{children}</View>;
+}
 
 export function Card({
   theme,
@@ -159,6 +190,7 @@ export function StarPicker({
 }
 
 const styles = StyleSheet.create({
+  fill: { flex: 1 },
   card: {
     borderRadius: 16,
     borderWidth: StyleSheet.hairlineWidth,
