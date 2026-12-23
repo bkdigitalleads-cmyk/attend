@@ -16,6 +16,7 @@ import Welcome from './src/screens/Welcome';
 import { countGroups, countSessions } from './src/db';
 import { maybeRequestReviewOnLaunch } from './src/reviews';
 import { Icon, type IconName } from './src/icons';
+import { Column } from './src/components';
 
 const ONBOARDED_KEY = 'attend.onboarded.v1';
 
@@ -81,8 +82,10 @@ function Shell() {
   if (!onboarded) {
     return (
       <View style={{ flex: 1, backgroundColor: theme.bg, paddingTop: insets.top }}>
-        {step === 'welcome' && <Welcome onDone={finishWelcome} />}
-        {step === 'question' && <Onboarding onDone={finishOnboarding} />}
+        <Column fill>
+          {step === 'welcome' && <Welcome onDone={finishWelcome} />}
+          {step === 'question' && <Onboarding onDone={finishOnboarding} />}
+        </Column>
         <PaywallModal privacyUrl={PRIVACY_URL} onboarding />
       </View>
     );
@@ -92,32 +95,35 @@ function Shell() {
     <LockGate>
       <LaunchReview />
       <View style={{ flex: 1, backgroundColor: theme.bg, paddingTop: insets.top }}>
-        <View style={{ flex: 1 }}>
+        <Column fill>
           {tab === 'groups' && <GroupsScreen onOpenGroup={(id, intent = null) => setOpenGroup({ id, intent })} />}
           {tab === 'report' && <ReportScreen />}
           {tab === 'settings' && <SettingsScreen />}
-        </View>
+        </Column>
+        {/* The bar runs edge to edge; its three tabs stay within the column. */}
         <View
           style={[
             styles.tabBar,
             { backgroundColor: theme.card, borderTopColor: theme.border, paddingBottom: Math.max(insets.bottom, 10) },
           ]}
         >
-          {TABS.map((t) => {
-            const active = tab === t.key;
-            return (
-              <Pressable
-                key={t.key}
-                onPress={() => setTab(t.key)}
-                style={styles.tabItem}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: active }}
-              >
-                <Icon name={t.icon} size={22} color={active ? theme.accent : theme.textFaint} />
-                <Text style={[styles.tabLabel, { color: active ? theme.accent : theme.textFaint }]}>{t.label}</Text>
-              </Pressable>
-            );
-          })}
+          <Column style={styles.tabRow}>
+            {TABS.map((t) => {
+              const active = tab === t.key;
+              return (
+                <Pressable
+                  key={t.key}
+                  onPress={() => setTab(t.key)}
+                  style={styles.tabItem}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: active }}
+                >
+                  <Icon name={t.icon} size={22} color={active ? theme.accent : theme.textFaint} />
+                  <Text style={[styles.tabLabel, { color: active ? theme.accent : theme.textFaint }]}>{t.label}</Text>
+                </Pressable>
+              );
+            })}
+          </Column>
         </View>
         <GroupDetail groupId={openGroup?.id ?? null} intent={openGroup?.intent ?? null} onClose={() => setOpenGroup(null)} />
         <PaywallModal privacyUrl={PRIVACY_URL} />
@@ -150,7 +156,8 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  tabBar: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 8 },
+  tabBar: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 8 },
+  tabRow: { flexDirection: 'row' },
   tabItem: { flex: 1, alignItems: 'center', gap: 2 },
   tabLabel: { fontSize: 11, fontWeight: fonts.weight.medium },
 });

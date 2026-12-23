@@ -3,7 +3,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import * as Sharing from 'expo-sharing';
 import { File, Paths } from 'expo-file-system';
 import { useTheme, fonts, Theme } from '../theme';
-import { Card, PillButton, ProBadge, SectionTitle } from '../components';
+import { Card, DEVICE_NAME, PillButton, ProBadge, SectionTitle } from '../components';
 import { useApp } from '../state';
 import { exportCsv, getGroupReport, getGroups, Group, GroupReport } from '../db';
 import { buildPreviewHtml, buildReportHtml, generateAndSharePdf } from '../report';
@@ -165,7 +165,7 @@ export default function ReportScreen() {
           {!isPro && <ProBadge theme={theme} />}
         </View>
         <Text style={[styles.exportBody, { color: theme.textSecondary }]}>
-          Summary per person plus the register grid (P / L / A / E by date), with a signature line. Print it or share it from your phone.
+          Summary per person plus the register grid (P / L / A / E by date), with a signature line. Print it or share it from your {DEVICE_NAME === 'iPad' ? 'iPad' : 'phone'}.
         </Text>
         <PillButton
           theme={theme}

@@ -1,4 +1,4 @@
-# Attendance Tracker: Check In, App Store metadata (current for 1.0.11)
+# Attendance Tracker: Check In, App Store metadata (current for 1.0.12)
 
 ## Identity
 - **App name (28/30):** `Attendance Tracker: Check In`
@@ -76,7 +76,7 @@ THE REPORT YOUR OFFICE ASKS FOR
 • CSV export, one row per person per session, for spreadsheets and portals
 
 PRIVATE BY DESIGN
-• Rosters never leave your iPhone. No account, no cloud, no tracking
+• Rosters never leave your device. No account, no cloud, no tracking
 • Optional Face ID lock
 
 Free to start with one group and five sessions. Pro unlocks unlimited groups and sessions, the PDF report, CSV export, and Face ID lock. Pro is a Weekly subscription ($4.99/week after 3 days free), a Yearly subscription ($29.99/year), or a one-time Lifetime purchase ($59.99). Subscriptions renew automatically until cancelled in your Apple ID settings.
@@ -86,6 +86,13 @@ Privacy Policy: https://bkdigitalleads-cmyk.github.io/attend/privacy.html
 
 ## Promotional text (<=170)
 Take roll in one tap: everyone starts present, tap only the exceptions. Export the attendance report as PDF or CSV. Offline, no account.
+
+## What's New (1.0.12), draft for Brian
+**en-US:** Attendance Tracker now works on iPad, in portrait and landscape.
+
+**es-MX:** Attendance Tracker ahora funciona en iPad, en vertical y en horizontal.
+
+1.0.12 is the first version for iPad (app.json `supportsTablet`). To do in App Store Connect before it is submitted: a set of 13 inch iPad screenshots (2064 x 2752) for each listing that has iPhone screenshots, and the description line above ("your device", it said "your iPhone"). Apple does not let a later version drop iPad.
 
 ## What's New (1.0.11)
 **en-US:** On the PDF report, every page of the register now has its own row of dates, so longer lists are easier to read. Also small fixes.

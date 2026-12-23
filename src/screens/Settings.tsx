@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { Alert, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { useTheme, fonts } from '../theme';
-import { Card, SectionTitle, ProBadge } from '../components';
+import { Card, DEVICE_NAME, SectionTitle, ProBadge } from '../components';
 import { useApp } from '../state';
 import { deleteAllData } from '../db';
 import { restorePurchases, isBillingAvailable, getOffering } from '../purchases';
@@ -145,7 +145,7 @@ export default function SettingsScreen() {
       <SectionTitle theme={theme}>Privacy & data</SectionTitle>
       <Card theme={theme}>
         <Text style={[styles.privacyNote, { color: theme.textSecondary }]}>
-          Rosters and attendance never leave this iPhone. No account, no cloud, no tracking. Use the Report tab to export a copy.
+          Rosters and attendance never leave this {DEVICE_NAME}. No account, no cloud, no tracking. Use the Report tab to export a copy.
         </Text>
       </Card>
 

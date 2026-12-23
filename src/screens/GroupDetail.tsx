@@ -15,7 +15,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, fonts } from '../theme';
-import { Card, PillButton } from '../components';
+import { Card, Column, PillButton, SCREEN_ORIENTATIONS } from '../components';
+import { column } from '../layout';
 import { useApp, FREE_SESSION_LIMIT } from '../state';
 import {
   countSessions,
@@ -355,21 +356,24 @@ export default function GroupDetail({
       visible={groupId != null}
       animationType="slide"
       presentationStyle="fullScreen"
+      supportedOrientations={SCREEN_ORIENTATIONS}
       onRequestClose={onClose}
       onShow={markPresented}
       onDismiss={afterClose.dismissed}
     >
       <View style={[styles.container, { backgroundColor: theme.bg }]}>
         <View style={[styles.header, { backgroundColor: theme.card, borderBottomColor: theme.border }]}>
-          <Pressable onPress={onClose} hitSlop={10} style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Groups">
-            <Icon name="chevron-left" size={24} color={theme.accent} />
-            <Text style={[styles.headerAction, { color: theme.accent }]}>Groups</Text>
-          </Pressable>
-          <Pressable onPress={openEditGroup} hitSlop={10}>
-            <Text style={[styles.headerAction, { color: theme.accent }]}>Edit</Text>
-          </Pressable>
+          <Column style={styles.headerRow}>
+            <Pressable onPress={onClose} hitSlop={10} style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Groups">
+              <Icon name="chevron-left" size={24} color={theme.accent} />
+              <Text style={[styles.headerAction, { color: theme.accent }]}>Groups</Text>
+            </Pressable>
+            <Pressable onPress={openEditGroup} hitSlop={10}>
+              <Text style={[styles.headerAction, { color: theme.accent }]}>Edit</Text>
+            </Pressable>
+          </Column>
         </View>
-        <View style={styles.titleBlock}>
+        <View style={[styles.titleBlock, column]}>
           <Text style={[styles.title, { color: theme.text }]} numberOfLines={1}>
             {group?.name ?? ''}
           </Text>
@@ -380,90 +384,96 @@ export default function GroupDetail({
           ) : null}
         </View>
 
-        <View style={[styles.segWrap, { backgroundColor: theme.cardAlt }]}>
-          {(['sessions', 'people'] as Seg[]).map((s) => (
-            <Pressable
-              key={s}
-              onPress={() => setSeg(s)}
-              style={[styles.segBtn, seg === s && { backgroundColor: theme.card }]}
-            >
-              <Text style={[styles.segText, { color: seg === s ? theme.text : theme.textSecondary }]}>
-                {s === 'sessions' ? 'Attendance' : `People (${activePeople.length})`}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
+        <Column>
+          <View style={[styles.segWrap, { backgroundColor: theme.cardAlt }]}>
+            {(['sessions', 'people'] as Seg[]).map((s) => (
+              <Pressable
+                key={s}
+                onPress={() => setSeg(s)}
+                style={[styles.segBtn, seg === s && { backgroundColor: theme.card }]}
+              >
+                <Text style={[styles.segText, { color: seg === s ? theme.text : theme.textSecondary }]}>
+                  {s === 'sessions' ? 'Attendance' : `People (${activePeople.length})`}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </Column>
 
         {seg === 'sessions' ? (
-          <FlatList
-            data={sessions}
-            keyExtractor={(s) => String(s.id)}
-            renderItem={renderSession}
-            contentContainerStyle={styles.list}
-            ListHeaderComponent={
-              showTake ? (
-                <View style={{ marginBottom: 14 }}>
-                  <PillButton theme={theme} label="Take attendance today" onPress={takeAttendance} />
-                </View>
-              ) : (
-                <View style={styles.noPeople}>
-                  <Text style={[styles.empty, { color: theme.textSecondary, paddingBottom: 8 }]}>
-                    Add the people in this group first. Then you can take attendance here.
-                  </Text>
-                  <PillButton theme={theme} kind="ghost" label="Add people" onPress={() => setSeg('people')} />
-                </View>
-              )
-            }
-            ListEmptyComponent={
-              showTake ? (
-                <Text style={[styles.empty, { color: theme.textSecondary }]}>
-                  Nothing saved yet. Tap the button: everyone starts present, and you mark only the exceptions.
-                </Text>
-              ) : null
-            }
-          />
-        ) : (
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+          <Column fill>
             <FlatList
-              data={[...activePeople, ...inactivePeople]}
-              keyExtractor={(p) => String(p.id)}
-              renderItem={renderPerson}
+              data={sessions}
+              keyExtractor={(s) => String(s.id)}
+              renderItem={renderSession}
               contentContainerStyle={styles.list}
               ListHeaderComponent={
-                <View style={{ marginBottom: 10 }}>
-                  <Animated.View style={[styles.addRow, { backgroundColor: theme.card, borderColor: theme.border }, addShake.style]}>
-                    <TextInput
-                      style={[styles.addInput, { color: theme.text }]}
-                      value={newName}
-                      onChangeText={setNewName}
-                      placeholder="Add a name and press return"
-                      placeholderTextColor={theme.textFaint}
-                      returnKeyType="done"
-                      blurOnSubmit={false}
-                      onSubmitEditing={addPerson}
-                      autoCapitalize="words"
-                    />
-                    <Pressable
-                      onPress={addPerson}
-                      hitSlop={8}
-                      accessibilityRole="button"
-                      accessibilityState={{ disabled: addMissing != null }}
-                    >
-                      <Text style={[styles.addBtn, { color: theme.accent, opacity: addMissing ? 0.4 : 1 }]}>Add</Text>
-                    </Pressable>
-                  </Animated.View>
-                  <HintLine hint={addHint} theme={theme} style={styles.addHint} />
-                  <Pressable onPress={() => setPasteOpen(true)} style={styles.pasteLink}>
-                    <Text style={[styles.pasteText, { color: theme.accent }]}>Paste a whole roster…</Text>
-                  </Pressable>
-                </View>
+                showTake ? (
+                  <View style={{ marginBottom: 14 }}>
+                    <PillButton theme={theme} label="Take attendance today" onPress={takeAttendance} />
+                  </View>
+                ) : (
+                  <View style={styles.noPeople}>
+                    <Text style={[styles.empty, { color: theme.textSecondary, paddingBottom: 8 }]}>
+                      Add the people in this group first. Then you can take attendance here.
+                    </Text>
+                    <PillButton theme={theme} kind="ghost" label="Add people" onPress={() => setSeg('people')} />
+                  </View>
+                )
               }
               ListEmptyComponent={
-                <Text style={[styles.empty, { color: theme.textSecondary }]}>
-                  Add each person once. Paste a list from your class roster or team sheet to do it in one go.
-                </Text>
+                showTake ? (
+                  <Text style={[styles.empty, { color: theme.textSecondary }]}>
+                    Nothing saved yet. Tap the button: everyone starts present, and you mark only the exceptions.
+                  </Text>
+                ) : null
               }
             />
+          </Column>
+        ) : (
+          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+            <Column fill>
+              <FlatList
+                data={[...activePeople, ...inactivePeople]}
+                keyExtractor={(p) => String(p.id)}
+                renderItem={renderPerson}
+                contentContainerStyle={styles.list}
+                ListHeaderComponent={
+                  <View style={{ marginBottom: 10 }}>
+                    <Animated.View style={[styles.addRow, { backgroundColor: theme.card, borderColor: theme.border }, addShake.style]}>
+                      <TextInput
+                        style={[styles.addInput, { color: theme.text }]}
+                        value={newName}
+                        onChangeText={setNewName}
+                        placeholder="Add a name and press return"
+                        placeholderTextColor={theme.textFaint}
+                        returnKeyType="done"
+                        blurOnSubmit={false}
+                        onSubmitEditing={addPerson}
+                        autoCapitalize="words"
+                      />
+                      <Pressable
+                        onPress={addPerson}
+                        hitSlop={8}
+                        accessibilityRole="button"
+                        accessibilityState={{ disabled: addMissing != null }}
+                      >
+                        <Text style={[styles.addBtn, { color: theme.accent, opacity: addMissing ? 0.4 : 1 }]}>Add</Text>
+                      </Pressable>
+                    </Animated.View>
+                    <HintLine hint={addHint} theme={theme} style={styles.addHint} />
+                    <Pressable onPress={() => setPasteOpen(true)} style={styles.pasteLink}>
+                      <Text style={[styles.pasteText, { color: theme.accent }]}>Paste a whole roster…</Text>
+                    </Pressable>
+                  </View>
+                }
+                ListEmptyComponent={
+                  <Text style={[styles.empty, { color: theme.textSecondary }]}>
+                    Add each person once. Paste a list from your class roster or team sheet to do it in one go.
+                  </Text>
+                }
+              />
+            </Column>
             {showTake && (
               <View
                 style={[
@@ -471,7 +481,9 @@ export default function GroupDetail({
                   { backgroundColor: theme.card, borderTopColor: theme.border, paddingBottom: Math.max(insets.bottom, 12) + 4 },
                 ]}
               >
-                <PillButton theme={theme} label="Take attendance today" onPress={takeAttendance} />
+                <Column style={styles.barColumn}>
+                  <PillButton theme={theme} label="Take attendance today" onPress={takeAttendance} />
+                </Column>
               </View>
             )}
           </KeyboardAvoidingView>
@@ -624,15 +636,13 @@ export default function GroupDetail({
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  // The bar runs edge to edge; its row, side padding included, is held to the column (src/layout.ts).
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
     paddingTop: 58,
     paddingBottom: 10,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
+  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
   headerAction: { fontSize: 16, fontWeight: fonts.weight.semibold },
   backBtn: { flexDirection: 'row', alignItems: 'center', marginLeft: -6 },
   titleBlock: { paddingHorizontal: 20, paddingTop: 14 },
@@ -649,7 +659,8 @@ const styles = StyleSheet.create({
   sessionCountLabel: { fontSize: 11 },
   empty: { textAlign: 'center', fontSize: 15, lineHeight: 22, padding: 20 },
   noPeople: { marginBottom: 14 },
-  bottomBar: { paddingHorizontal: 20, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
+  bottomBar: { paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
+  barColumn: { paddingHorizontal: 20 },
   savedWrap: { position: 'absolute', left: 20, right: 20, alignItems: 'center' },
   saved: {
     flexDirection: 'row',

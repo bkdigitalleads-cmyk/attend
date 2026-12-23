@@ -17,7 +17,8 @@ import { useApp } from '../state';
 import { LockOverlay } from '../LockGate';
 import { nextDayHint } from '../hints';
 import { HintLine, useHint } from '../feedback';
-import { PillButton } from '../components';
+import { Column, PillButton, SCREEN_ORIENTATIONS } from '../components';
+import { column } from '../layout';
 import { Icon } from '../icons';
 import { ROLL_TIP, shouldShowRollTip, type StatusCounts } from '../rollFlow';
 import { selectedChip, statusColor } from '../chipColors';
@@ -217,39 +218,47 @@ export default function RollCall({
   };
 
   return (
-    <Modal visible={sessionId != null} animationType="slide" presentationStyle="fullScreen" onRequestClose={back}>
+    <Modal
+      visible={sessionId != null}
+      animationType="slide"
+      presentationStyle="fullScreen"
+      supportedOrientations={SCREEN_ORIENTATIONS}
+      onRequestClose={back}
+    >
       <View style={[styles.container, { backgroundColor: theme.bg }]}>
         <View style={[styles.header, { borderBottomColor: theme.border, backgroundColor: theme.card }]}>
-          <View style={styles.headerSide}>
-            <Pressable
-              onPress={back}
-              hitSlop={10}
-              style={styles.backBtn}
-              accessibilityRole="button"
-              accessibilityLabel="Back"
-              accessibilityHint="Your marks are kept"
-            >
-              <Icon name="chevron-left" size={24} color={theme.accent} />
-              <Text style={[styles.headerAction, { color: theme.accent }]}>Back</Text>
-            </Pressable>
-          </View>
-          <View style={styles.dateRow}>
-            <Pressable onPress={() => moveDate(-1)} hitSlop={10}>
-              <Text style={[styles.arrow, { color: theme.accent }]}>‹</Text>
-            </Pressable>
-            <Text style={[styles.date, { color: theme.text }]}>{session ? prettyDate(session.date, false) : ''}</Text>
-            <Pressable
-              onPress={() => moveDate(1)}
-              hitSlop={10}
-              accessibilityRole="button"
-              accessibilityLabel="Next day"
-              accessibilityState={{ disabled: !session || nextDayHint(session.date, todayIso()) != null }}
-            >
-              <Text style={[styles.arrow, { color: session && session.date < todayIso() ? theme.accent : theme.border }]}>›</Text>
-            </Pressable>
-          </View>
-          {/* Same width as the left side, so the date stays centered. */}
-          <View style={styles.headerSide} />
+          <Column style={styles.headerRow}>
+            <View style={styles.headerSide}>
+              <Pressable
+                onPress={back}
+                hitSlop={10}
+                style={styles.backBtn}
+                accessibilityRole="button"
+                accessibilityLabel="Back"
+                accessibilityHint="Your marks are kept"
+              >
+                <Icon name="chevron-left" size={24} color={theme.accent} />
+                <Text style={[styles.headerAction, { color: theme.accent }]}>Back</Text>
+              </Pressable>
+            </View>
+            <View style={styles.dateRow}>
+              <Pressable onPress={() => moveDate(-1)} hitSlop={10}>
+                <Text style={[styles.arrow, { color: theme.accent }]}>‹</Text>
+              </Pressable>
+              <Text style={[styles.date, { color: theme.text }]}>{session ? prettyDate(session.date, false) : ''}</Text>
+              <Pressable
+                onPress={() => moveDate(1)}
+                hitSlop={10}
+                accessibilityRole="button"
+                accessibilityLabel="Next day"
+                accessibilityState={{ disabled: !session || nextDayHint(session.date, todayIso()) != null }}
+              >
+                <Text style={[styles.arrow, { color: session && session.date < todayIso() ? theme.accent : theme.border }]}>›</Text>
+              </Pressable>
+            </View>
+            {/* Same width as the left side, so the date stays centered. */}
+            <View style={styles.headerSide} />
+          </Column>
           {dateHint.text && (
             <View style={styles.dateHintWrap} pointerEvents="none">
               <View style={[styles.dateHint, { backgroundColor: theme.card, borderColor: theme.border }]}>
@@ -259,7 +268,7 @@ export default function RollCall({
           )}
         </View>
 
-        <View style={styles.titleRow}>
+        <View style={[styles.titleRow, column]}>
           {editingTitle ? (
             <TextInput
               style={[styles.titleInput, { color: theme.text, borderColor: theme.border, backgroundColor: theme.card }]}
@@ -281,7 +290,7 @@ export default function RollCall({
           )}
         </View>
 
-        <View style={styles.summary}>
+        <View style={[styles.summary, column]}>
           {STATUSES.map((s) => (
             <View key={s} style={styles.summaryItem}>
               <Text style={[styles.summaryNum, { color: statusColor(theme, s) }]}>{counts[s]}</Text>
@@ -292,33 +301,37 @@ export default function RollCall({
             <Text style={[styles.allBtnText, { color: theme.accent }]}>All present</Text>
           </Pressable>
         </View>
-        {showTip && <Text style={[styles.tip, { color: theme.textSecondary }]}>{ROLL_TIP}</Text>}
+        {showTip && <Text style={[styles.tip, column, { color: theme.textSecondary }]}>{ROLL_TIP}</Text>}
 
-        <FlatList
-          data={people}
-          keyExtractor={(p) => String(p.id)}
-          renderItem={renderPerson}
-          contentContainerStyle={{ paddingBottom: 16 }}
-          ListEmptyComponent={
-            <Text style={[styles.empty, { color: theme.textSecondary }]}>
-              No people in this group yet. Go back and add the roster under People.
-            </Text>
-          }
-          ListFooterComponent={
-            session ? (
-              <Pressable onPress={remove} hitSlop={6} style={styles.deleteLink} accessibilityRole="button">
-                <Text style={[styles.deleteText, { color: theme.danger }]}>Delete this day</Text>
-              </Pressable>
-            ) : null
-          }
-        />
+        <Column fill>
+          <FlatList
+            data={people}
+            keyExtractor={(p) => String(p.id)}
+            renderItem={renderPerson}
+            contentContainerStyle={{ paddingBottom: 16 }}
+            ListEmptyComponent={
+              <Text style={[styles.empty, { color: theme.textSecondary }]}>
+                No people in this group yet. Go back and add the roster under People.
+              </Text>
+            }
+            ListFooterComponent={
+              session ? (
+                <Pressable onPress={remove} hitSlop={6} style={styles.deleteLink} accessibilityRole="button">
+                  <Text style={[styles.deleteText, { color: theme.danger }]}>Delete this day</Text>
+                </Pressable>
+              ) : null
+            }
+          />
+        </Column>
         <View
           style={[
             styles.saveBar,
             { backgroundColor: theme.card, borderTopColor: theme.border, paddingBottom: Math.max(insets.bottom, 12) + 4 },
           ]}
         >
-          <PillButton theme={theme} label="Save attendance" onPress={save} />
+          <Column style={styles.barColumn}>
+            <PillButton theme={theme} label="Save attendance" onPress={save} />
+          </Column>
         </View>
         <LockOverlay />
       </View>
@@ -328,16 +341,14 @@ export default function RollCall({
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  // The bar runs edge to edge; its row, side padding included, is held to the column (src/layout.ts).
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
     paddingTop: 58,
     paddingBottom: 10,
     borderBottomWidth: StyleSheet.hairlineWidth,
     zIndex: 10,
   },
+  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
   headerAction: { fontSize: 16, fontWeight: fonts.weight.semibold },
   headerSide: { width: 84 },
   backBtn: { flexDirection: 'row', alignItems: 'center', marginLeft: -6 },
@@ -377,5 +388,6 @@ const styles = StyleSheet.create({
   empty: { padding: 32, textAlign: 'center', fontSize: 15, lineHeight: 22 },
   deleteLink: { alignSelf: 'center', paddingVertical: 18, paddingHorizontal: 12 },
   deleteText: { fontSize: 14 },
-  saveBar: { paddingHorizontal: 20, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
+  saveBar: { paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
+  barColumn: { paddingHorizontal: 20 },
 });

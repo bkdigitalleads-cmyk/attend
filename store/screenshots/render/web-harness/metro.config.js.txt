@@ -1,0 +1,17 @@
+const { getDefaultConfig } = require('expo/metro-config');
+const path = require('path');
+const config = getDefaultConfig(__dirname);
+const MOCKS = {
+  'expo-sqlite': 'sqlite.ts',
+  'react-native-purchases': 'rnpurchases.ts',
+  'expo-notifications': 'proxy.js',
+  'expo-local-authentication': 'proxy.js',
+  'expo-store-review': 'proxy.js',
+  'expo-haptics': 'proxy.js',
+  'react-native-webview': 'webview.tsx',
+};
+config.resolver.resolveRequest = (ctx, name, platform) => {
+  if (MOCKS[name]) return { type: 'sourceFile', filePath: path.join(__dirname, 'mocks', MOCKS[name]) };
+  return ctx.resolveRequest(ctx, name, platform);
+};
+module.exports = config;

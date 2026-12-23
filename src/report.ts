@@ -109,7 +109,7 @@ export function buildReportHtml(rep: GroupReport, settings: Settings): string {
     <div>${settings.leaderName ? esc(settings.leaderName) + ', ' : ''}Teacher / coach signature</div>
     <div>Date</div>
   </div>
-  <div class="footer">Recorded with Attendance Tracker: Check In for iPhone. All data stays on the device.</div>`;
+  <div class="footer">Recorded with Attendance Tracker: Check In for iPhone and iPad. All data stays on the device.</div>`;
 
   // Register grid, chunked so wide groups still fit on landscape letter: at most
   // PER_PAGE dates across and REGISTER_ROWS people down per table, split evenly

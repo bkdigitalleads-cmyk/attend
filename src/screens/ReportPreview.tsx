@@ -3,7 +3,7 @@ import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, fonts } from '../theme';
-import { PillButton } from '../components';
+import { Column, PillButton, SCREEN_ORIENTATIONS } from '../components';
 import { LockOverlay } from '../LockGate';
 
 /**
@@ -34,6 +34,7 @@ export default function ReportPreview({
       visible={html != null}
       animationType="slide"
       presentationStyle="fullScreen"
+      supportedOrientations={SCREEN_ORIENTATIONS}
       onRequestClose={onClose}
       onDismiss={onDismiss}
     >
@@ -44,10 +45,12 @@ export default function ReportPreview({
             { paddingTop: Math.max(insets.top, 20) + 8, backgroundColor: theme.card, borderBottomColor: theme.border },
           ]}
         >
-          <Text style={[styles.title, { color: theme.text }]}>Report preview</Text>
-          <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close">
-            <Text style={[styles.close, { color: theme.textSecondary }]}>✕</Text>
-          </Pressable>
+          <Column style={styles.headerRow}>
+            <Text style={[styles.title, { color: theme.text }]}>Report preview</Text>
+            <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close">
+              <Text style={[styles.close, { color: theme.textSecondary }]}>✕</Text>
+            </Pressable>
+          </Column>
         </View>
 
         {html != null && (
@@ -76,7 +79,9 @@ export default function ReportPreview({
             { backgroundColor: theme.bg, borderTopColor: theme.border, paddingBottom: Math.max(insets.bottom, 12) },
           ]}
         >
-          <PillButton theme={theme} label="Get this report as a PDF" onPress={onGetPdf} />
+          <Column style={styles.barColumn}>
+            <PillButton theme={theme} label="Get this report as a PDF" onPress={onGetPdf} />
+          </Column>
         </View>
         <LockOverlay />
       </View>
@@ -86,16 +91,15 @@ export default function ReportPreview({
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  // The bar runs edge to edge; its row, side padding included, is held to the column (src/layout.ts).
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
     paddingBottom: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
+  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20 },
   title: { fontSize: 17, fontWeight: fonts.weight.bold },
   close: { fontSize: 22, paddingHorizontal: 4 },
   web: { flex: 1, backgroundColor: '#DFE3EC' },
-  bottom: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 20, paddingTop: 12 },
+  bottom: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 12 },
+  barColumn: { paddingHorizontal: 20 },
 });
