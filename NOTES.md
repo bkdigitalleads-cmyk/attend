@@ -2,6 +2,8 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
+- 2026-12-25: automatic checks on pull requests, no build (branch claude/ci-checks; only .github/workflows/checks.yml and NOTES.md, neither on a path in .eas/workflows/deploy.yml). GitHub now runs `npx tsc --noEmit` and `npm test` on every pull request and shows a tick or a cross on it. Why: until now the checks ran only when the person or session making the change ran them. It builds nothing, uploads nothing and uses no secrets; it is free on a public repo. Checked: the workflow ran on its own pull request and passed.
+
 - 2026-12-22: 1.0.12 build 15, iPad (branch claude/ipad from main 77067f7; pull request, NOT merged; merging starts the EAS build). Why: about a fifth of Attend's downloads are on iPad (18 of 91 in the four weeks to Dec 21) and the app was iPhone only, so those people ran it in the small phone-sized window. Brian said yes on Dec 22 and may have a family iPad to test on over Christmas.
   - What a person on an iPad gets: the app at the iPad's full size and sharpness, in portrait and landscape, with everything in one centered column instead of stretched edge to edge. Nothing new to learn; it is the same screens.
   - What a person on an iPhone gets: nothing different. See the pixel check below.
