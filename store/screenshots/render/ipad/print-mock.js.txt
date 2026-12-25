@@ -1,0 +1,4 @@
+// Stand-in for expo-print: keeps the report HTML so the render script can print it.
+Object.defineProperty(exports, '__esModule', { value: true });
+exports.printToFileAsync = async ({ html }) => { globalThis.__lastHtml = html; return { uri: 'file:///report.pdf' }; };
+exports.printAsync = async () => {};

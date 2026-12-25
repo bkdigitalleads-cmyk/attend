@@ -2,6 +2,15 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
+- 2026-12-25: iPad store screenshots, no build (branch claude/ipad-screenshots; only store/ and NOTES.md, nothing on a path in .eas/workflows/deploy.yml). Version 1.0.12 adds iPad, and App Store Connect needs a 13 inch iPad set before it can be submitted.
+  - store/screenshots/2064x2752/: five images at 2064 x 2752, no transparency. Same headlines, sample data and look as the iPhone set, headline on one line, an iPad in place of the phone. store/metadata.md has the table and the upload order.
+  - Each screen is the real 1.0.12 screen run in a browser at 834 x 1194 points with the iPad's safe areas, dark, Pro, clock fixed at Wed Dec 16 2026 9:41. It shows the centered column and the iPad wording ("never leave this iPad", "share it from your iPad"), and Settings reads v1.0.12.
+  - No paste-roster image on iPad: that screen opens as a card there, and a browser cannot show how iOS draws it. The roll call uses Varsity Soccer (16 people) to fill the taller screen.
+  - The PDF image is the 1.0.12 report for Period 3 Biology, built by the app's own report code and printed with Chromium at 792 x 612 pt with half-inch margins (the WebKit print tool used on Dec 21 could not be installed here). Two pages, breaking in the same place as before, footer "for iPhone and iPad".
+  - store/screenshots/render/ipad/ holds the scripts; the README there says how to run them.
+  - Not compared with a real iPad yet. If Brian's iPad test changes a layout, redo the set.
+  - Checked: five files, each 2064 x 2752 RGB; every headline and line fits on one line; every screen fits its frame; no em dashes; npm test passes.
+
 - 2026-12-25: automatic checks on pull requests, no build (branch claude/ci-checks; only .github/workflows/checks.yml and NOTES.md, neither on a path in .eas/workflows/deploy.yml). GitHub now runs `npx tsc --noEmit` and `npm test` on every pull request and shows a tick or a cross on it. Why: until now the checks ran only when the person or session making the change ran them. It builds nothing, uploads nothing and uses no secrets; it is free on a public repo. Checked: the workflow ran on its own pull request and passed.
 
 - 2026-12-22: 1.0.12 build 15, iPad (branch claude/ipad from main 77067f7; pull request, NOT merged; merging starts the EAS build). Why: about a fifth of Attend's downloads are on iPad (18 of 91 in the four weeks to Dec 21) and the app was iPhone only, so those people ran it in the small phone-sized window. Brian said yes on Dec 22 and may have a family iPad to test on over Christmas.
