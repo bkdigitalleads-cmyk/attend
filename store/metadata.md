@@ -130,6 +130,21 @@ Plan: the first three carry the message on their own (fast roll call, the report
 
 Screens 1 and 3 to 6 are the 1.0.10 screens, which 1.0.11 does not change. Screenshot 2 was re-rendered from the 1.0.11 build 14 PDF, which keeps the register whole with its date header (in 1.0.10 the last two rows of this group spilled onto page 2 with no dates) and prints with half-inch margins on every side. Its pages were printed with WebKitGTK, the WebKit print engine the iPhone also uses, at 792 x 612 pt with 36 pt margins, the way expo-print prints on iOS. Every line matches what 1.0.11 does: new days start with everyone Present (insertSession), paste splits on new lines, commas and semicolons (parseRosterNames), the PDF content is buildReportHtml's, and the privacy line is the Settings text. The PDF report and CSV export (2 and 5) are Pro features: the PRO tag on those two images and the description both say so.
 
+## iPad screenshots (for 1.0.12, made Dec 25, 2026)
+Files: `store/screenshots/2064x2752/` (13 inch iPad), five images. Upload in this order to the 13 inch iPad slot of every listing that has iPhone screenshots.
+
+Same look as the iPhone set (navy ground, amber accent, dark mode, the same sample data and the same headlines), with the headline on one line and an iPad in place of the phone. Every screen is the real 1.0.12 screen at 834 x 1194 points (an 11 inch iPad upright), so it shows the centered column an iPad gets. No price, trial or plan wording in any image.
+
+| # | File | Headline | Line under it | Screen |
+|---|---|---|---|---|
+| 1 | 01-roll-call.png | Take attendance in seconds | Everyone starts present. Tap only who is absent, late or excused. | Roll call for Varsity Soccer, Wed, Dec 16: 14 present, 1 absent, 1 late, Save attendance at the bottom |
+| 2 | 02-report-pdf.png | The report your office asks for | A PDF with each person's totals, the full register and a signature line. | The 1.0.12 PDF for Period 3 Biology, page 1 behind and page 2 in front, cut below its footer; PRO tag |
+| 3 | 03-groups.png | Classes, teams and clubs | Every group gets its own Take attendance button. | Groups home with four groups |
+| 4 | 04-totals-csv.png | Totals for every person | See each record at a glance, or export a CSV for your spreadsheet. | Report tab: 15 sessions, 12 people, 93% average, Create PDF, Export CSV, By person; PRO tag |
+| 5 | 05-private.png | Private. No account. | Rosters and attendance never leave your iPad. | Settings: On the report, Face ID lock, Privacy & data, version 1.0.12 |
+
+Differences from the iPhone set, on purpose: there is no "Paste your whole roster" image, because on an iPad that screen opens as a card and a browser render cannot show how iOS draws it; the roll call uses Varsity Soccer (16 people), which fills an iPad screen better than a class of 12. The PDF pages were printed with Chromium at 792 x 612 pt with half-inch margins, since the WebKit print tool used for the iPhone set could not be installed in this workspace; the two pages break in the same place. How they were made: `store/screenshots/render/ipad/`.
+
 ## Pricing (RevenueCat: entitlement `pro`, offering `default`)
 - `attend_pro_yearly`: auto-renewing, **$29.99/year**, no free trial (the 7-day trial was removed in App Store Connect in Dec 2026), $rc_annual (primary since 1.0.6: listed first, preselected, BEST VALUE tag)
 - `attend_pro_weekly`: auto-renewing, **$4.99/week**, 3 days free, $rc_weekly (primary until 1.0.5)
