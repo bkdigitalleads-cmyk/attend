@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, fonts } from '../theme';
-import { PillButton } from '../components';
+import { DEVICE_NAME, PillButton } from '../components';
 import { useApp } from '../state';
 import { getOffering } from '../purchases';
 import { getTrialEligibleIds, trialLabel, trialLeadPackage } from '../trial';
@@ -31,7 +31,7 @@ const VALUE: { icon: IconName; title: string; body: string }[] = [
   {
     icon: 'lock',
     title: 'Works offline. No account.',
-    body: 'Nothing leaves your phone.',
+    body: `Nothing leaves your ${DEVICE_NAME === 'iPad' ? 'iPad' : 'phone'}.`,
   },
 ];
 

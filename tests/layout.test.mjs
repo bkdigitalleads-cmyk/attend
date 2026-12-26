@@ -102,6 +102,11 @@ test('wording: the app says iPad on an iPad', () => {
   assert.match(c, /export const DEVICE_NAME = Platform\.OS === 'ios' && Platform\.isPad \? 'iPad' : 'iPhone';/);
   assert.match(code('src/screens/Settings.tsx'), /never leave this \{DEVICE_NAME\}\./);
   assert.match(code('src/screens/Report.tsx'), /share it from your \{DEVICE_NAME === 'iPad' \? 'iPad' : 'phone'\}\./);
-  for (const f of [...SCREENS, 'App.tsx', 'src/LockGate.tsx']) assert.ok(!/(this|your) iPhone/.test(code(f)), f);
+  assert.match(code('src/screens/Welcome.tsx'), /Nothing leaves your \$\{DEVICE_NAME === 'iPad' \? 'iPad' : 'phone'\}\./);
+  for (const f of [...SCREENS, 'App.tsx', 'src/LockGate.tsx']) {
+    assert.ok(!/(this|your) iPhone/.test(code(f)), f);
+    // "phone" is only ever the iPhone half of a line that says iPad on an iPad.
+    assert.ok(!/(this|your|the) phone\b/i.test(code(f)), f);
+  }
   assert.match(src('src/report.ts'), /Recorded with Attendance Tracker: Check In for iPhone and iPad\./);
 });

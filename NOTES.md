@@ -2,6 +2,12 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
+- 2026-12-26: intro wording on iPad, for the next version (branch claude/intro-ipad-wording; pull request, NOT merged; no version or build number change here). The third intro screen said "Nothing leaves your phone." on an iPad. It now says "Nothing leaves your iPad." there and is unchanged on an iPhone. Why: found on Dec 26 when 1.0.12 was run on a simulated 13 inch iPad on Brian's Mac; the iPad change on Dec 22 fixed this wording in Settings and the Report card but missed the intro. 1.0.12 (15) was submitted for review the same day with the old line, since it is too small to spend a build on.
+  - src/screens/Welcome.tsx: one line, same pattern as the Report card (DEVICE_NAME).
+  - tests/layout.test.mjs: the wording test now checks the intro line, and that no screen says "this phone", "your phone" or "the phone" outside a line that says iPad on an iPad.
+  - This touches src/, so merging it starts a build. Before it is merged: raise the version and ios.buildNumber (16 or later) and batch it with whatever else the next version carries.
+  - Checked: npx tsc --noEmit clean; npm test 78 pass; with the old line put back the wording test fails.
+
 - 2026-12-25: iPad store screenshots, no build (branch claude/ipad-screenshots; only store/ and NOTES.md, nothing on a path in .eas/workflows/deploy.yml). Version 1.0.12 adds iPad, and App Store Connect needs a 13 inch iPad set before it can be submitted.
   - store/screenshots/2064x2752/: five images at 2064 x 2752, no transparency. Same headlines, sample data and look as the iPhone set, headline on one line, an iPad in place of the phone. store/metadata.md has the table and the upload order.
   - Each screen is the real 1.0.12 screen run in a browser at 834 x 1194 points with the iPad's safe areas, dark, Pro, clock fixed at Wed Dec 16 2026 9:41. It shows the centered column and the iPad wording ("never leave this iPad", "share it from your iPad"), and Settings reads v1.0.12.
