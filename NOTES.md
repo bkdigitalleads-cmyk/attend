@@ -2,6 +2,11 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
+- 2026-12-26: 1.0.12 build 16 (branch claude/intro-ipad-wording, pull request 18; merging starts the EAS build, the last one before Expo's count resets). The two fixes below, now as a build. Why now: at 9:05pm Brian deleted a test group on his own iPhone and got the black screen, so the fault is real and has been live since 1.0.0. He said to go ahead at 9:07pm. Build 15 of 1.0.12 is waiting for App Review on manual release; once Brian has tested build 16 on TestFlight and said so, build 15 comes out of review and 1.0.12 is resubmitted with build 16.
+  - app.json: ios.buildNumber 15 to 16. Version stays 1.0.12, since 1.0.12 has not been released.
+  - tests/layout.test.mjs: the build number it expects.
+  - Checked: npx tsc --noEmit clean; npm test 79 pass.
+
 - 2026-12-26: deleting a group no longer leaves a black screen, same pull request as the intro wording (branch claude/intro-ipad-wording; NOT merged; no version or build number change here). Why: on Dec 26 the simulator session on Brian's Mac deleted a group in a scratch copy of 1.0.12 and the whole screen went black and stayed black until the app was closed and reopened. It did so every time on a simulated 13 inch iPad, iPad mini and iPhone 17. Only the deleted group's data went; the other groups were untouched.
   - Steps: open a group, Edit, "Delete this group", "Delete group".
   - Cause: the app asked iOS to close the edit sheet and the group page under it in the same moment. iOS closed only the sheet, and an empty group page was left covering the app. This code has been the same since 1.0.0.
