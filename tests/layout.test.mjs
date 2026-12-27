@@ -23,7 +23,7 @@ test('an iPhone keeps its whole width; an iPad is held to the column', () => {
   assert.deepEqual({ ...column }, { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' });
 });
 
-test('app.json: iPad is on and can share the screen; the iPhone app stays portrait; 1.0.12 build 15', () => {
+test('app.json: iPad is on and can share the screen; the iPhone app stays portrait; 1.0.12 build 16', () => {
   const app = JSON.parse(src('app.json')).expo;
   assert.equal(app.ios.supportsTablet, true);
   // Not full-screen-only: Split View, Slide Over and resized windows stay available, which also means every orientation on iPad.
@@ -31,7 +31,7 @@ test('app.json: iPad is on and can share the screen; the iPhone app stays portra
   assert.ok(!app.ios.isTabletOnly);
   assert.equal(app.orientation, 'portrait');
   assert.equal(app.version, '1.0.12');
-  assert.equal(app.ios.buildNumber, '15');
+  assert.equal(app.ios.buildNumber, '16');
 });
 
 test('the tabs and the first-launch screens sit in the column; the tab bar runs edge to edge with its tabs in the column', () => {
@@ -102,6 +102,11 @@ test('wording: the app says iPad on an iPad', () => {
   assert.match(c, /export const DEVICE_NAME = Platform\.OS === 'ios' && Platform\.isPad \? 'iPad' : 'iPhone';/);
   assert.match(code('src/screens/Settings.tsx'), /never leave this \{DEVICE_NAME\}\./);
   assert.match(code('src/screens/Report.tsx'), /share it from your \{DEVICE_NAME === 'iPad' \? 'iPad' : 'phone'\}\./);
-  for (const f of [...SCREENS, 'App.tsx', 'src/LockGate.tsx']) assert.ok(!/(this|your) iPhone/.test(code(f)), f);
+  assert.match(code('src/screens/Welcome.tsx'), /Nothing leaves your \$\{DEVICE_NAME === 'iPad' \? 'iPad' : 'phone'\}\./);
+  for (const f of [...SCREENS, 'App.tsx', 'src/LockGate.tsx']) {
+    assert.ok(!/(this|your) iPhone/.test(code(f)), f);
+    // "phone" is only ever the iPhone half of a line that says iPad on an iPad.
+    assert.ok(!/(this|your|the) phone\b/i.test(code(f)), f);
+  }
   assert.match(src('src/report.ts'), /Recorded with Attendance Tracker: Check In for iPhone and iPad\./);
 });

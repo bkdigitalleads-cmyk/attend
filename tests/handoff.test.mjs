@@ -176,6 +176,14 @@ test('wiring: the report preview and the group sheet hand over on onDismiss', ()
   assert.match(group, /<Modal\s+visible=\{groupId != null\}[^>]*onDismiss=\{afterClose\.dismissed\}/);
 });
 
+test('wiring: deleting a group closes the edit sheet first, then the group page on its onDismiss', () => {
+  // Closing both in the same moment left an empty page covering the app (a black screen until relaunch).
+  const group = read('src/screens/GroupDetail.tsx');
+  assert.match(group, /const afterEditGroup = useAfterDismiss\(\);/);
+  assert.match(group, /await deleteGroup\(group\.id\);[\s\S]{0,400}?afterEditGroup\.queue\(onClose\);\s*setEditGroupOpen\(false\);\s*bumpData\(\);\s*\},/);
+  assert.match(group, /<Modal\s+visible=\{editGroupOpen\}[\s\S]{0,300}?onDismiss=\{afterEditGroup\.dismissed\}/);
+});
+
 test('wiring: the upgrade screen Modal is driven by the guard and reports onShow', () => {
   const paywall = read('src/screens/Paywall.tsx');
   assert.match(paywall, /<Modal\s+visible=\{paywallModalVisible\}\s+onShow=\{paywallShown\}/);

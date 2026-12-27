@@ -96,6 +96,7 @@ export default function GroupDetail({
   const personMissing = requiredHint(editName, 'personName');
   const groupMissing = requiredHint(gName, 'groupName');
   const afterClose = useAfterDismiss();
+  const afterEditGroup = useAfterDismiss();
   // Opened from a "Take attendance" button on the Groups home screen: start the roll call once
   // this sheet is fully on screen (iOS refuses to present a modal over one still sliding in)
   // and this group's roster has loaded.
@@ -304,9 +305,11 @@ export default function GroupDetail({
         style: 'destructive',
         onPress: async () => {
           await deleteGroup(group.id);
+          // iOS can't close this page while the edit sheet is still on it (the screen stays black):
+          // close the sheet, and close the page on its onDismiss (fallback timer if that never comes).
+          afterEditGroup.queue(onClose);
           setEditGroupOpen(false);
           bumpData();
-          onClose();
         },
       },
     ]);
@@ -589,7 +592,13 @@ export default function GroupDetail({
         </Modal>
 
         {/* Edit group */}
-        <Modal visible={editGroupOpen} animationType="slide" presentationStyle="formSheet" onRequestClose={() => setEditGroupOpen(false)}>
+        <Modal
+          visible={editGroupOpen}
+          animationType="slide"
+          presentationStyle="formSheet"
+          onRequestClose={() => setEditGroupOpen(false)}
+          onDismiss={afterEditGroup.dismissed}
+        >
           <View style={[styles.sheet, { backgroundColor: theme.bg }]}>
             <View style={styles.sheetHeader}>
               <Pressable onPress={() => setEditGroupOpen(false)} hitSlop={10}>

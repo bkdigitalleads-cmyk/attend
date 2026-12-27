@@ -2,6 +2,27 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
+- 2026-12-26: 1.0.12 build 16 (branch claude/intro-ipad-wording, pull request 18; merging starts the EAS build, the last one before Expo's count resets). The two fixes below, now as a build. Why now: at 9:05pm Brian deleted a test group on his own iPhone and got the black screen, so the fault is real and has been live since 1.0.0. He said to go ahead at 9:07pm. Build 15 of 1.0.12 is waiting for App Review on manual release; once Brian has tested build 16 on TestFlight and said so, build 15 comes out of review and 1.0.12 is resubmitted with build 16.
+  - app.json: ios.buildNumber 15 to 16. Version stays 1.0.12, since 1.0.12 has not been released.
+  - tests/layout.test.mjs: the build number it expects.
+  - Checked: npx tsc --noEmit clean; npm test 79 pass.
+
+- 2026-12-26: deleting a group no longer leaves a black screen, same pull request as the intro wording (branch claude/intro-ipad-wording; NOT merged; no version or build number change here). Why: on Dec 26 the simulator session on Brian's Mac deleted a group in a scratch copy of 1.0.12 and the whole screen went black and stayed black until the app was closed and reopened. It did so every time on a simulated 13 inch iPad, iPad mini and iPhone 17. Only the deleted group's data went; the other groups were untouched.
+  - Steps: open a group, Edit, "Delete this group", "Delete group".
+  - Cause: the app asked iOS to close the edit sheet and the group page under it in the same moment. iOS closed only the sheet, and an empty group page was left covering the app. This code has been the same since 1.0.0.
+  - src/screens/GroupDetail.tsx: the group page now closes on the edit sheet's onDismiss, through the app's own useAfterDismiss helper (with its fallback timer). One file.
+  - tests/handoff.test.mjs: a check that delete queues the close before closing the sheet and that the edit sheet reports onDismiss.
+  - The change was worked out and tested in the simulator session, saved as a patch, and applied here unchanged. Tested there after the fix: deleting a group on the big iPad upright and sideways, the mini and the iPhone, back to the Groups list each time; deleting a day, deleting a person and making a new group on iPhone and big iPad; the upgrade page opening from a group on all three; pasting a roster on iPhone; the upgrade page opening from the report preview on the big iPad.
+  - Not yet seen on a real device or in a store build. The scratch copy was built with Xcode 27 and a newer Expo patch; the session compared React Native's page-closing code with the version the store build uses and found it identical.
+  - Noticed, not changed: the rating ask can appear right after someone deletes a day.
+  - Checked: npx tsc --noEmit clean; npm test 79 pass (78 before); with the old three lines put back the new check fails.
+
+- 2026-12-26: intro wording on iPad, for the next version (branch claude/intro-ipad-wording; pull request, NOT merged; no version or build number change here). The third intro screen said "Nothing leaves your phone." on an iPad. It now says "Nothing leaves your iPad." there and is unchanged on an iPhone. Why: found on Dec 26 when 1.0.12 was run on a simulated 13 inch iPad on Brian's Mac; the iPad change on Dec 22 fixed this wording in Settings and the Report card but missed the intro. 1.0.12 (15) was submitted for review the same day with the old line, since it is too small to spend a build on.
+  - src/screens/Welcome.tsx: one line, same pattern as the Report card (DEVICE_NAME).
+  - tests/layout.test.mjs: the wording test now checks the intro line, and that no screen says "this phone", "your phone" or "the phone" outside a line that says iPad on an iPad.
+  - This touches src/, so merging it starts a build. Before it is merged: raise the version and ios.buildNumber (16 or later) and batch it with whatever else the next version carries.
+  - Checked: npx tsc --noEmit clean; npm test 78 pass; with the old line put back the wording test fails.
+
 - 2026-12-25: iPad store screenshots, no build (branch claude/ipad-screenshots; only store/ and NOTES.md, nothing on a path in .eas/workflows/deploy.yml). Version 1.0.12 adds iPad, and App Store Connect needs a 13 inch iPad set before it can be submitted.
   - store/screenshots/2064x2752/: five images at 2064 x 2752, no transparency. Same headlines, sample data and look as the iPhone set, headline on one line, an iPad in place of the phone. store/metadata.md has the table and the upload order.
   - Each screen is the real 1.0.12 screen run in a browser at 834 x 1194 points with the iPad's safe areas, dark, Pro, clock fixed at Wed Dec 16 2026 9:41. It shows the centered column and the iPad wording ("never leave this iPad", "share it from your iPad"), and Settings reads v1.0.12.
