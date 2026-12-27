@@ -2,6 +2,16 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
+- 2026-12-26: deleting a group no longer leaves a black screen, same pull request as the intro wording (branch claude/intro-ipad-wording; NOT merged; no version or build number change here). Why: on Dec 26 the simulator session on Brian's Mac deleted a group in a scratch copy of 1.0.12 and the whole screen went black and stayed black until the app was closed and reopened. It did so every time on a simulated 13 inch iPad, iPad mini and iPhone 17. Only the deleted group's data went; the other groups were untouched.
+  - Steps: open a group, Edit, "Delete this group", "Delete group".
+  - Cause: the app asked iOS to close the edit sheet and the group page under it in the same moment. iOS closed only the sheet, and an empty group page was left covering the app. This code has been the same since 1.0.0.
+  - src/screens/GroupDetail.tsx: the group page now closes on the edit sheet's onDismiss, through the app's own useAfterDismiss helper (with its fallback timer). One file.
+  - tests/handoff.test.mjs: a check that delete queues the close before closing the sheet and that the edit sheet reports onDismiss.
+  - The change was worked out and tested in the simulator session, saved as a patch, and applied here unchanged. Tested there after the fix: deleting a group on the big iPad upright and sideways, the mini and the iPhone, back to the Groups list each time; deleting a day, deleting a person and making a new group on iPhone and big iPad; the upgrade page opening from a group on all three; pasting a roster on iPhone; the upgrade page opening from the report preview on the big iPad.
+  - Not yet seen on a real device or in a store build. The scratch copy was built with Xcode 27 and a newer Expo patch; the session compared React Native's page-closing code with the version the store build uses and found it identical.
+  - Noticed, not changed: the rating ask can appear right after someone deletes a day.
+  - Checked: npx tsc --noEmit clean; npm test 79 pass (78 before); with the old three lines put back the new check fails.
+
 - 2026-12-26: intro wording on iPad, for the next version (branch claude/intro-ipad-wording; pull request, NOT merged; no version or build number change here). The third intro screen said "Nothing leaves your phone." on an iPad. It now says "Nothing leaves your iPad." there and is unchanged on an iPhone. Why: found on Dec 26 when 1.0.12 was run on a simulated 13 inch iPad on Brian's Mac; the iPad change on Dec 22 fixed this wording in Settings and the Report card but missed the intro. 1.0.12 (15) was submitted for review the same day with the old line, since it is too small to spend a build on.
   - src/screens/Welcome.tsx: one line, same pattern as the Report card (DEVICE_NAME).
   - tests/layout.test.mjs: the wording test now checks the intro line, and that no screen says "this phone", "your phone" or "the phone" outside a line that says iPad on an iPad.
