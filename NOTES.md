@@ -2,6 +2,12 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
+- 2026-12-27: website only, no build (branch claude/site-ipad-wording; index.html, privacy.html, support.html and NOTES.md, none on a path in .eas/workflows/deploy.yml). 1.0.12 (16) is live on iPhone and iPad since Dec 27, so the pages no longer say the app is for iPhone only.
+  - index.html: the answer to "Is it iPhone only?" now says it runs on iPhone and iPad, in the visible text and in the FAQPage data, word for word the same. "Where is my data kept" says iPhone or iPad, in both places.
+  - privacy.html and support.html: "for iPhone" is "for iPhone and iPad"; the database is "on your iPhone or iPad".
+  - Noticed, not changed: the page titles, the "Check In for iPhone" badge on every page and the descriptions of the four use pages still say iPhone. They are not wrong, and they were written for search, so changing them is Brian's call.
+  - Checked: npx tsc --noEmit clean; npm test passes; the FAQPage data still parses and each answer equals the visible answer.
+
 - 2026-12-26: 1.0.12 build 16 (branch claude/intro-ipad-wording, pull request 18; merging starts the EAS build, the last one before Expo's count resets). The two fixes below, now as a build. Why now: at 9:05pm Brian deleted a test group on his own iPhone and got the black screen, so the fault is real and has been live since 1.0.0. He said to go ahead at 9:07pm. Build 15 of 1.0.12 is waiting for App Review on manual release; once Brian has tested build 16 on TestFlight and said so, build 15 comes out of review and 1.0.12 is resubmitted with build 16.
   - app.json: ios.buildNumber 15 to 16. Version stays 1.0.12, since 1.0.12 has not been released.
   - tests/layout.test.mjs: the build number it expects.
